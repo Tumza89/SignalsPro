@@ -773,7 +773,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
 const mark=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tf));mark();
 $('symIn').value=S.sym;$('symIn').onfocus=()=>synEnsure();$('symIn').onchange=()=>{const v=$('symIn').value.trim(),k=synKey(v);S.sym=k||v;if(k)$('symIn').value=k;mktFollow(S.sym);VO=0;save();tick()};
-// indices (NASDAQ 100, Dow Jones, DAX) come from your Apps Script (Yahoo Finance), not from Twelve Data
+// indices (NASDAQ 100, Dow Jones, DAX) load from Deriv's free public data first, then from your Apps Script (Yahoo Finance) as a fallback, never from Twelve Data
 const IDXS={NDX:{n:'Nasdaq 100 futures',tz:'America/New_York',fut:1},DJI:{n:'Dow Jones futures',tz:'America/New_York',fut:1},DAX:{n:'DAX',tz:'Europe/Berlin',o:[9,0],c:[17,30]}};
 const idxKey=sym=>{const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return IDXS[u]?u:null},isIdx=sym=>!!idxKey(sym);
 const IDXN={NDX:{l:'Nasdaq 100 · US Tech 100',s:'US Tech 100'},DJI:{l:'Dow Jones 30 · US 30',s:'US 30'},DAX:{l:'Germany 40 Index',s:'Germany 40'}};
@@ -830,8 +830,8 @@ async function dvReq(p){
  try{return await once()}catch(e){
   if(dvUrl<DV_URLS.length-1){dvUrl++;try{if(dvWs)dvWs.close()}catch(x){}dvWs=null;dvOpen=null;return await once()}   // try Deriv's older server once
   throw e}}
-async function dvLoad(sym,tf){
- const code=synKey(sym),g=DVG[tf];if(!g)throw Error('Synthetic indices support M1 to D1. Pick one of those timeframes.');
+async function dvLoad(sym,tf,codeOv){
+ const code=codeOv||synKey(sym),g=DVG[tf];if(!g)throw Error('Synthetic indices support M1 to D1. Pick one of those timeframes.');
  const ck=code+'|'+tf,hit=DVC[ck];if(hit&&Date.now()-hit.t<15000)return hit.d;
  const m=await dvReq({ticks_history:code,adjust_start_time:1,count:1500,end:'latest',style:'candles',granularity:g});
  const cs=(m.candles||[]).filter(x=>x&&x.open!=null&&x.high!=null&&x.low!=null&&x.close!=null).reverse();
@@ -841,6 +841,16 @@ async function dvLoad(sym,tf){
  dec=Math.max(1,Math.min(5,dec));
  const d={o:cs.map(x=>+x.open),h:cs.map(x=>+x.high),l:cs.map(x=>+x.low),c:cs.map(x=>+x.close),t:cs.map(x=>x.epoch*1000),v:cs.map(()=>0),dec,n:cs.length};
  DVC[ck]={t:Date.now(),d};return d}
+// NDX, DJI and DAX: Deriv's public market data first (free, no key), your Apps Script (Yahoo) only as a fallback
+const DVI={NDX:{c:['OTC_NDX'],r:/tech 100|nasdaq|ndx/i},DJI:{c:['OTC_DJI'],r:/wall street 30|dow|us 30|dji/i},DAX:{c:['OTC_GDAXI'],r:/germany 40|dax/i}};
+let dvIdxMap=null,dvIdxBusy=null;
+async function dvIdxCode(k){
+ if(!dvIdxMap){if(!dvIdxBusy)dvIdxBusy=(async()=>{const o={};try{const m=await dvReq({active_symbols:'brief'});
+   (m.active_symbols||[]).filter(x=>x.market==='indices').forEach(x=>{const code=x.underlying_symbol||x.symbol,nm=(x.underlying_symbol_name||x.display_name||'')+' '+code;
+    Object.keys(DVI).forEach(i=>{if(!o[i]&&(DVI[i].c.includes(code)||DVI[i].r.test(nm)))o[i]=code})})}catch(e){}
+   Object.keys(DVI).forEach(i=>{if(!o[i])o[i]=DVI[i].c[0]});dvIdxMap=o;return o})();
+  await dvIdxBusy}
+ return dvIdxMap[k]}
 // the list of symbols comes from Deriv itself, so new ones appear without an app update
 async function synRefresh(){try{const m=await dvReq({active_symbols:'brief'});
  const L=(m.active_symbols||[]).filter(x=>x.market==='synthetic_index'||x.submarket==='random_index').map(x=>[x.underlying_symbol||x.symbol,x.underlying_symbol_name||x.display_name]).filter(x=>x[0]&&x[1]);
@@ -858,7 +868,8 @@ function synUI(){
 async function load(sym,tf,size){
  sym=(sym||S.sym).trim();tf=tf||S.tf;let u;const gated=false;
  if(isSyn(sym))return dvLoad(sym,tf);
- if(isIdx(sym)){let j;try{j=await(await fetch(`${API}?action=candles&${qs()}&sym=${idxKey(sym)}&int=${TFT[tf]}`)).json()}catch(e){throw Error('Cannot reach the index data server. Check your internet.')}
+ if(isIdx(sym)){try{const code=await dvIdxCode(idxKey(sym));if(code)return await dvLoad(sym,tf,code)}catch(e){}   // Deriv first
+  let j;try{j=await(await fetch(`${API}?action=candles&${qs()}&sym=${idxKey(sym)}&int=${TFT[tf]}`)).json()}catch(e){throw Error('Cannot reach the index data server. Check your internet.')}
   if(j.ok===false){showLock(j.msg);throw Error(j.msg||'Access denied')}
   if(j.err||!j.t||j.t.length<20)throw Error(j.err||'Index data is unavailable right now. Try again shortly.');
   return{o:j.o,h:j.h,l:j.l,c:j.c,t:j.t,v:j.v||j.t.map(()=>0),dec:2,n:j.t.length}}
@@ -2199,8 +2210,10 @@ async function tickerLoad(force){
   if(syms.length){try{const j=await(await fetch('https://api.twelvedata.com/quote?symbol='+syms.map(encodeURIComponent).join(',')+'&apikey='+encodeURIComponent(S.key))).json();
    syms.forEach(x=>{const q=syms.length===1?j:j[x];if(!q||q.status==='error'||q.close==null)return;put(x,+q.close,+q.percent_change)});
    for(let k=0;k<syms.length;k++)addCred()}catch(e){}}
-  if(ix.length){try{const j=await(await fetch(`${API}?action=quote&${qs()}&syms=${ix.map(idxKey).join(',')}`)).json();
-   if(j.ok&&j.q)ix.forEach(x=>{const q=j.q[idxKey(x)];if(q)put(x,+q.p,+q.c)})}catch(e){}}
+  if(ix.length){let rest=ix.slice();
+   await Promise.all(ix.map(async x=>{try{const code=await dvIdxCode(idxKey(x)),d=code&&await dvLoad(x,'D1',code);if(d&&d.c.length>1){put(x,d.c[0],(d.c[0]/d.c[1]-1)*100);rest=rest.filter(y=>y!==x)}}catch(e){}}));   // Deriv first
+   if(rest.length){try{const j=await(await fetch(`${API}?action=quote&${qs()}&syms=${rest.map(idxKey).join(',')}`)).json();
+    if(j.ok&&j.q)rest.forEach(x=>{const q=j.q[idxKey(x)];if(q)put(x,+q.p,+q.c)})}catch(e){}}}
   TKT=Date.now();try{localStorage.setItem('sp_tk',JSON.stringify({t:TKT,d:TKD}))}catch(e){}
   tkPaint(FL)}
  catch(e){TKT=Date.now()-iv*1000+6e4}
