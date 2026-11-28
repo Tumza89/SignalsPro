@@ -556,7 +556,7 @@ html[data-an=calm] body::after,html[data-an=calm] body::before{animation:none}
 <section class="page" id="p-ind">
 <div class="mk"><button type="button" data-m="std">Markets</button><button type="button" data-m="syn">Synthetics</button></div>
 <div class="ibar"><input class="inp" id="symIn" list="syms" placeholder="Symbol e.g. EUR/USD" autocapitalize="characters">
-<datalist id="syms"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>XAU/USD</option><option>XAG/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>SOL/USD</option><option>XRP/USD</option><option>NDX</option><option>DJI</option><option>DAX</option></datalist>
+<datalist id="syms"><option value="NDX" label="Nasdaq 100"></option><option value="DJI" label="Dow Jones 30"></option><option value="DAX" label="Germany 40"></option><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>XAU/USD</option><option>XAG/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>SOL/USD</option><option>XRP/USD</option><option>NDX</option><option>DJI</option><option>DAX</option></datalist>
 <div class="ir"><div class="px" id="px">—</div><div class="k" id="sym">Symbol</div></div>
 <div class="ir"><div class="k">Advice</div><div class="adv" id="adv">WAIT</div></div></div>
 <div class="tfs" id="tfs"></div>
@@ -772,10 +772,11 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset
 // timeframe chips
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
 const mark=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tf));mark();
-$('symIn').value=S.sym;$('symIn').onfocus=()=>synEnsure();$('symIn').onchange=()=>{const v=$('symIn').value.trim(),k=synKey(v);S.sym=k||v;if(k)$('symIn').value=k;mktFollow(S.sym);VO=0;save();tick()};
+$('symIn').value=S.sym;$('symIn').onfocus=()=>synEnsure();$('symIn').onchange=()=>{const v=$('symIn').value.trim(),k=synKey(v)||idxKey(v);S.sym=k||v;if(k)$('symIn').value=k;mktFollow(S.sym);VO=0;save();tick()};
 // indices (NASDAQ 100, Dow Jones, DAX) load from Deriv's free public data first, then from your Apps Script (Yahoo Finance) as a fallback, never from Twelve Data
 const IDXS={NDX:{n:'Nasdaq 100 futures',tz:'America/New_York',fut:1},DJI:{n:'Dow Jones futures',tz:'America/New_York',fut:1},DAX:{n:'DAX',tz:'Europe/Berlin',o:[9,0],c:[17,30]}};
-const idxKey=sym=>{const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return IDXS[u]?u:null},isIdx=sym=>!!idxKey(sym);
+const IDXA={NASDAQ:'NDX',NASDAQ100:'NDX',NAS100:'NDX',US100:'NDX',USTEC:'NDX',USTECH100:'NDX',USTECH:'NDX',TECH100:'NDX',NQ:'NDX',DOW:'DJI',DOWJONES:'DJI',DOWJONES30:'DJI',US30:'DJI',WS30:'DJI',WALLSTREET30:'DJI',WALLSTREET:'DJI',YM:'DJI',GERMANY40:'DAX',GERMANY:'DAX',DE40:'DAX',GER40:'DAX',DAX40:'DAX',GDAXI:'DAX'};
+const idxKey=sym=>{const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return IDXS[u]?u:IDXA[u]||null},isIdx=sym=>!!idxKey(sym);
 const IDXN={NDX:{l:'Nasdaq 100 · US Tech 100',s:'US Tech 100'},DJI:{l:'Dow Jones 30 · US 30',s:'US 30'},DAX:{l:'Germany 40 Index',s:'Germany 40'}};
 const idxSub=(sym,inl)=>{const k=idxKey(sym);return k?`<small class="idxn${inl?' in':''}">${IDXN[k].l}</small>`:''};
 // ---- Synthetic indices: Deriv public market data (no key needed, markets open 24/7) ----
