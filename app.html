@@ -773,7 +773,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
 const mark=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tf));mark();
 $('symIn').value=S.sym;$('symIn').onfocus=()=>synEnsure();$('symIn').onchange=()=>{const v=$('symIn').value.trim(),k=synKey(v)||idxKey(v);S.sym=k||v;if(k)$('symIn').value=k;mktFollow(S.sym);VO=0;save();tick()};
-// indices (NASDAQ 100, Dow Jones, DAX) load from Deriv's free public data first, then from your Apps Script (Yahoo Finance) as a fallback, never from Twelve Data
+// indices: NASDAQ 100 and Dow Jones (futures) load from your Apps Script (Yahoo Finance), with Deriv as the fallback; DAX (cash) loads from Deriv first, never from Twelve Data
 const IDXS={NDX:{n:'Nasdaq 100 futures',tz:'America/New_York',fut:1},DJI:{n:'Dow Jones futures',tz:'America/New_York',fut:1},DAX:{n:'DAX',tz:'Europe/Berlin',o:[9,0],c:[17,30]}};
 const IDXA={NASDAQ:'NDX',NASDAQ100:'NDX',NAS100:'NDX',US100:'NDX',USTEC:'NDX',USTECH100:'NDX',USTECH:'NDX',TECH100:'NDX',NQ:'NDX',DOW:'DJI',DOWJONES:'DJI',DOWJONES30:'DJI',US30:'DJI',WS30:'DJI',WALLSTREET30:'DJI',WALLSTREET:'DJI',YM:'DJI',GERMANY40:'DAX',GERMANY:'DAX',DE40:'DAX',GER40:'DAX',DAX40:'DAX',GDAXI:'DAX'};
 const idxKey=sym=>{const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return IDXS[u]?u:IDXA[u]||null},isIdx=sym=>!!idxKey(sym);
@@ -869,10 +869,12 @@ function synUI(){
 async function load(sym,tf,size){
  sym=(sym||S.sym).trim();tf=tf||S.tf;let u;const gated=false;
  if(isSyn(sym))return dvLoad(sym,tf);
- if(isIdx(sym)){try{const code=await dvIdxCode(idxKey(sym));if(code)return await dvLoad(sym,tf,code)}catch(e){}   // Deriv first
-  let j;try{j=await(await fetch(`${API}?action=candles&${qs()}&sym=${idxKey(sym)}&int=${TFT[tf]}`)).json()}catch(e){throw Error('Cannot reach the index data server. Check your internet.')}
-  if(j.ok===false){showLock(j.msg);throw Error(j.msg||'Access denied')}
-  if(j.err||!j.t||j.t.length<20)throw Error(j.err||'Index data is unavailable right now. Try again shortly.');
+ if(isIdx(sym)){const k=idxKey(sym),dv=async()=>{const code=await dvIdxCode(k);if(!code)throw Error('no Deriv code');return dvLoad(sym,tf,code)};
+  if(!IDXS[k].fut){try{return await dv()}catch(e){}}   // DAX is a cash index: Deriv first. NDX and DJI stay on futures (Yahoo) first, because Deriv has no pre-market prices.
+  let j,bad;try{j=await(await fetch(`${API}?action=candles&${qs()}&sym=${k}&int=${TFT[tf]}`)).json()}catch(e){bad='Cannot reach the index data server. Check your internet.'}
+  if(!bad&&j.ok===false){showLock(j.msg);throw Error(j.msg||'Access denied')}
+  if(!bad&&(j.err||!j.t||j.t.length<20))bad=j.err||'Index data is unavailable right now. Try again shortly.';
+  if(bad){if(IDXS[k].fut){try{return await dv()}catch(e){}}throw Error(bad)}
   return{o:j.o,h:j.h,l:j.l,c:j.c,t:j.t,v:j.v||j.t.map(()=>0),dec:2,n:j.t.length}}
  if(gated)u=`${API}?action=candles&${qs()}&sym=${encodeURIComponent(sym)}&int=${TFT[tf]}`;
  else if(S.src==='binance')u=`https://api.binance.com/api/v3/klines?symbol=${sym.toUpperCase().replace('/','')}&interval=${TFB[tf]}&limit=1000`;
@@ -2212,7 +2214,7 @@ async function tickerLoad(force){
    syms.forEach(x=>{const q=syms.length===1?j:j[x];if(!q||q.status==='error'||q.close==null)return;put(x,+q.close,+q.percent_change)});
    for(let k=0;k<syms.length;k++)addCred()}catch(e){}}
   if(ix.length){let rest=ix.slice();
-   await Promise.all(ix.map(async x=>{try{const code=await dvIdxCode(idxKey(x)),d=code&&await dvLoad(x,'D1',code);if(d&&d.c.length>1){put(x,d.c[0],(d.c[0]/d.c[1]-1)*100);rest=rest.filter(y=>y!==x)}}catch(e){}}));   // Deriv first
+   await Promise.all(ix.filter(x=>!IDXS[idxKey(x)].fut).map(async x=>{try{const code=await dvIdxCode(idxKey(x)),d=code&&await dvLoad(x,'D1',code);if(d&&d.c.length>1){put(x,d.c[0],(d.c[0]/d.c[1]-1)*100);rest=rest.filter(y=>y!==x)}}catch(e){}}));   // Deriv first
    if(rest.length){try{const j=await(await fetch(`${API}?action=quote&${qs()}&syms=${rest.map(idxKey).join(',')}`)).json();
     if(j.ok&&j.q)rest.forEach(x=>{const q=j.q[idxKey(x)];if(q)put(x,+q.p,+q.c)})}catch(e){}}}
   TKT=Date.now();try{localStorage.setItem('sp_tk',JSON.stringify({t:TKT,d:TKD}))}catch(e){}
