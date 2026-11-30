@@ -842,6 +842,8 @@ async function dvLoad(sym,tf,codeOv){
  dec=Math.max(1,Math.min(5,dec));
  const d={o:cs.map(x=>+x.open),h:cs.map(x=>+x.high),l:cs.map(x=>+x.low),c:cs.map(x=>+x.close),t:cs.map(x=>x.epoch*1000),v:cs.map(()=>0),dec,n:cs.length};
  DVC[ck]={t:Date.now(),d};return d}
+// metals that Twelve Data charges for come from Deriv instead (add more here, e.g. XAUUSD:'frxXAUUSD')
+const DVM={XAGUSD:'frxXAGUSD'};
 // NDX, DJI and DAX: Deriv's public market data first (free, no key), your Apps Script (Yahoo) only as a fallback
 const DVI={NDX:{c:['OTC_NDX'],r:/tech 100|nasdaq|ndx/i},DJI:{c:['OTC_DJI'],r:/wall street 30|dow|us 30|dji/i},DAX:{c:['OTC_GDAXI'],r:/germany 40|dax/i}};
 let dvIdxMap=null,dvIdxBusy=null;
@@ -876,6 +878,7 @@ async function load(sym,tf,size){
   if(!bad&&(j.err||!j.t||j.t.length<20))bad=j.err||'Index data is unavailable right now. Try again shortly.';
   if(bad){if(IDXS[k].fut){try{return await dv()}catch(e){}}throw Error(bad)}
   return{o:j.o,h:j.h,l:j.l,c:j.c,t:j.t,v:j.v||j.t.map(()=>0),dec:2,n:j.t.length}}
+ {const dm=DVM[sym.toUpperCase().replace(/[^A-Z]/g,'')];if(dm&&DVG[tf]){try{return await dvLoad(sym,tf,dm)}catch(e){}}}   // metals on Deriv: free, no Twelve Data call
  if(gated)u=`${API}?action=candles&${qs()}&sym=${encodeURIComponent(sym)}&int=${TFT[tf]}`;
  else if(S.src==='binance')u=`https://api.binance.com/api/v3/klines?symbol=${sym.toUpperCase().replace('/','')}&interval=${TFB[tf]}&limit=1000`;
  else{if(!S.key)throw Error('Add your Twelve Data key in Settings');u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${TFT[tf]}&outputsize=${size||1500}&apikey=${S.key}`}
