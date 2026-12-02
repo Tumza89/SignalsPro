@@ -881,7 +881,7 @@ async function load(sym,tf,size){
  {const dm=DVM[sym.toUpperCase().replace(/[^A-Z]/g,'')];if(dm&&DVG[tf]){try{return await dvLoad(sym,tf,dm)}catch(e){}}}   // metals on Deriv: free, no Twelve Data call
  if(gated)u=`${API}?action=candles&${qs()}&sym=${encodeURIComponent(sym)}&int=${TFT[tf]}`;
  else if(S.src==='binance')u=`https://api.binance.com/api/v3/klines?symbol=${sym.toUpperCase().replace('/','')}&interval=${TFB[tf]}&limit=1000`;
- else{if(!S.key)throw Error('Add your Twelve Data key in Settings');u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${TFT[tf]}&outputsize=${size||1500}&apikey=${S.key}`}
+ else{if(!S.key)throw Error('Add your Twelve Data key in Settings');u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${TFT[tf]}&outputsize=${size||1500}&timezone=UTC&apikey=${S.key}`}
  let j;try{j=await(await fetch(u)).json()}catch(e){throw Error('Cannot reach the data server. Open the app from your Netlify link, not a preview window, and check your internet.')}if(j.ok===false){showLock(j.msg);throw Error(j.msg)}let rows,dec=2;
  if(S.src==='binance'&&!gated){if(!Array.isArray(j))throw Error(j.msg||'Bad symbol');rows=j.reverse().map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4],s:k[4],v:+k[5]||0,t:+k[0]}))}
  else{if(j.status==='error')throw Error(j.message);rows=j.values.map(v=>({o:+v.open,h:+v.high,l:+v.low,c:+v.close,s:v.close,v:+v.volume||0,t:Date.parse(v.datetime.replace(' ','T')+(v.datetime.length<=10?'T00:00:00':'')+'Z')}))}
@@ -949,7 +949,7 @@ function renderPlans(px){
 // chart
 function fit(){const cv=$('cv'),r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r}
 let VN=70,VO=0;
-let fT,fD;function mkFmt(){const z=S.tz||'Africa/Johannesburg';fT=new Intl.DateTimeFormat('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z});fD=new Intl.DateTimeFormat('en-ZA',{day:'numeric',month:'short',timeZone:z})}mkFmt();
+let fT,fD,fK;function mkFmt(){const z=S.tz||'Africa/Johannesburg';fT=new Intl.DateTimeFormat('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z});fD=new Intl.DateTimeFormat('en-ZA',{day:'numeric',month:'short',timeZone:z});fK=new Intl.DateTimeFormat('en-CA',{timeZone:z})}mkFmt();
 // ---- chart helpers ----
 let CH=null,AN=null;
 const NABBR={NFP:'NFP',CPI:'CPI',PPI:'PPI',FOMC:'FOMC',ADP:'ADP',CLAIMS:'Claims',JOLTS:'JOLTS',RS:'Retail',GDP:'GDP',CORE_PCE:'PCE',ISM_MFG:'ISM',ISM_SVC:'ISM Svc'};
@@ -1012,6 +1012,10 @@ function draw(){
  g.restore();
  g.fillStyle=`rgba(${WR},.45)`;g.font=`${10*r}px ${MONO}`;
  for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g.fillText(v.toFixed(D.dec),W-gut+4*r,Y(v)+(k===0?-3*r:k===4?9*r:4*r))}
+ if(D.t&&S.tf!=='D1'&&S.tf!=='W1'){const tk=fK.format(new Date()),dk=i=>D.t[i]?fK.format(new Date(D.t[i])):'';g.save();g.textAlign='left';
+  for(let i=Math.min(n-2,i1);i>=Math.max(0,i0-1);i--){const a=dk(i),b=dk(i+1);if(!a||!b||a===b)continue;const xb=(X(i)+X(i+1))/2;if(xb<0||xb>W-gut)continue;const td=a===tk;
+   g.setLineDash([4*r,4*r]);g.lineWidth=td?1.5*r:r;g.strokeStyle=td?CV('--accent')||`rgba(${WR},.6)`:`rgba(${WR},.28)`;g.beginPath();g.moveTo(xb,0);g.lineTo(xb,H-bm);g.stroke();g.setLineDash([]);}
+  g.restore()}
  if(D.t){g.textAlign='center';g.strokeStyle=`rgba(${WR},.18)`;g.lineWidth=r;
   for(let k=0;k<4;k++){const i=Math.min(n-1,Math.round(i0+(k+.5)*N/4)),x=X(i);if(x<22*r||x>W-gut-22*r||!D.t[i])continue;const dt=new Date(D.t[i]);
    g.beginPath();g.moveTo(x,H-bm);g.lineTo(x,H-bm+5*r);g.stroke();g.fillStyle=`rgba(${WR},.7)`;
@@ -1092,7 +1096,7 @@ async function tick(){
   $('sym').innerHTML=esc(`${S.sym} · ${S.tf}`)+synSub(S.sym,0,1);$('px').textContent=px.toFixed(D.dec);
   const sup=R.zones.filter(z=>!z.res&&z.lo<px).sort((a,b)=>b.hi-a.hi)[0],res=R.zones.filter(z=>z.res&&z.hi>px).sort((a,b)=>a.lo-b.lo)[0],f=z=>z?`${z.lo.toFixed(D.dec)}–${z.hi.toFixed(D.dec)} · ${SN[z.s]}`:'None';
   $('ns').textContent=f(sup);$('nr').textContent=f(res);$('zc').textContent=R.zones.length;$('ls').textContent=(()=>{const z=sigs.find(x=>x.price);return z?z.type+' '+z.price:'None yet'})();
-  $('st').textContent=`Last candle ${D.t&&D.t[0]?fT.format(new Date(D.t[0]))+' · '+fD.format(new Date(D.t[0])):'—'} · updated ${new Date().toLocaleTimeString()}`;if(closed){$('st').textContent='Market closed';$('shT').textContent='Market closed';$('shV').textContent=''}
+  $('st').textContent=`Last candle ${D.t&&D.t[0]?fT.format(new Date(D.t[0]))+' · '+fD.format(new Date(D.t[0]))+' ('+(S.tz||'Africa/Johannesburg').split('/').pop().replace('_',' ')+' time)':'—'} · updated ${new Date().toLocaleTimeString()}`;if(closed){$('st').textContent='Market closed';$('shT').textContent='Market closed';$('shV').textContent=''}
   if(!animateTick(prevD,D))draw();$('cvw').classList.remove('ld')
  }catch(e){$('cvw').classList.remove('ld');$('st').textContent='Error: '+e.message}}
 function setRun(v){run=v;clearInterval(timer);$('go').classList.toggle('stop',v);$('go').setAttribute('aria-pressed',v?'true':'false');$('pill').classList.toggle('live',v);$('pill').textContent=v?'Live':'Stopped';
