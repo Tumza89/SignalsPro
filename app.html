@@ -772,7 +772,7 @@ function page(n){
   window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));document.body.classList.toggle('onind',n==='ind');moveInd(n);if(n==='ind')fit()};
  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{document.startViewTransition(sw)}catch(e){sw()}}else sw();
- if(n==='scan')setTimeout(()=>scDraw(),80);if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',how:'howBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}}
+ if(n==='scan')setTimeout(()=>scDraw(),80);if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',how:'howBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 // timeframe chips
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
@@ -826,9 +826,9 @@ let dvWs=null,dvOpen=null,dvUrl=0,dvId=0;const dvWait={},DVC={};
 function dvConnect(){if(dvOpen)return dvOpen;
  dvOpen=new Promise((res,rej)=>{let done=false;const ws=new WebSocket(DV_URLS[dvUrl]),t=setTimeout(()=>{if(!done){done=true;try{ws.close()}catch(e){}rej(Error('timeout'))}},8000);
   ws.onopen=()=>{if(!done){done=true;clearTimeout(t);dvWs=ws;res(ws)}};
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}const w=dvWait[m.req_id];if(w){delete dvWait[m.req_id];clearTimeout(w.t);m.error?w.rej(Error(m.error.message||'Deriv error')):w.res(m)}};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.msg_type==='tick'&&m.tick){try{liveTick(m.tick)}catch(x){}return}const w=dvWait[m.req_id];if(w){delete dvWait[m.req_id];clearTimeout(w.t);m.error?w.rej(Error(m.error.message||'Deriv error')):w.res(m)}};
   ws.onerror=()=>{if(!done){done=true;clearTimeout(t);rej(Error('connect'))}};
-  ws.onclose=()=>{dvWs=null;dvOpen=null;Object.keys(dvWait).forEach(k=>{const w=dvWait[k];delete dvWait[k];clearTimeout(w.t);w.rej(Error('Connection to the synthetic index data closed. Try again.'))})}});
+  ws.onclose=()=>{dvWs=null;dvOpen=null;LIVE.code=null;setTimeout(()=>{try{liveSync()}catch(x){}},3000);Object.keys(dvWait).forEach(k=>{const w=dvWait[k];delete dvWait[k];clearTimeout(w.t);w.rej(Error('Connection to the synthetic index data closed. Try again.'))})}});
  dvOpen.catch(()=>{dvOpen=null});return dvOpen}
 async function dvReq(p){
  const once=async()=>{let ws;try{ws=await dvConnect()}catch(e){throw Error('Cannot reach the synthetic index data (Deriv). Check your internet.')}
@@ -845,10 +845,11 @@ async function dvLoad(sym,tf,codeOv){
  let dec=0;const ps=+m.pip_size;
  if(ps>0&&ps<1)dec=Math.round(-Math.log10(ps));else if(ps>=2)dec=ps;else cs.slice(0,60).forEach(x=>{const d=(String(x.close).split('.')[1]||'').length;if(d>dec)dec=d});
  dec=Math.max(1,Math.min(5,dec));
- const d={o:cs.map(x=>+x.open),h:cs.map(x=>+x.high),l:cs.map(x=>+x.low),c:cs.map(x=>+x.close),t:cs.map(x=>x.epoch*1000),v:cs.map(()=>0),dec,n:cs.length};
+ const d={o:cs.map(x=>+x.open),h:cs.map(x=>+x.high),l:cs.map(x=>+x.low),c:cs.map(x=>+x.close),t:cs.map(x=>x.epoch*1000),v:cs.map(()=>0),dec,n:cs.length,src:'deriv',code};
  DVC[ck]={t:Date.now(),d};return d}
 // metals that Twelve Data charges for come from Deriv instead (add more here, e.g. XAUUSD:'frxXAUUSD')
-const DVM={XAGUSD:'frxXAGUSD'};
+const DVM={XAGUSD:'frxXAGUSD',XAUUSD:'frxXAUUSD'};
+const dvm=x=>DVM[String(x||'').toUpperCase().replace(/[^A-Z]/g,'')];
 // NDX, DJI and DAX: Deriv's public market data first (free, no key), your Apps Script (Yahoo) only as a fallback
 const DVI={NDX:{c:['OTC_NDX'],r:/tech 100|nasdaq|ndx/i},DJI:{c:['OTC_DJI'],r:/wall street 30|dow|us 30|dji/i},DAX:{c:['OTC_GDAXI'],r:/germany 40|dax/i}};
 let dvIdxMap=null,dvIdxBusy=null;
@@ -883,7 +884,7 @@ async function load(sym,tf,size){
   if(!bad&&(j.err||!j.t||j.t.length<20))bad=j.err||'Index data is unavailable right now. Try again shortly.';
   if(bad){if(IDXS[k].fut){try{return await dv()}catch(e){}}throw Error(bad)}
   return{o:j.o,h:j.h,l:j.l,c:j.c,t:j.t,v:j.v||j.t.map(()=>0),dec:2,n:j.t.length}}
- {const dm=DVM[sym.toUpperCase().replace(/[^A-Z]/g,'')];if(dm&&DVG[tf]){try{return await dvLoad(sym,tf,dm)}catch(e){}}}   // metals on Deriv: free, no Twelve Data call
+ {const dm=dvm(sym);if(dm&&DVG[tf]){try{return await dvLoad(sym,tf,dm)}catch(e){}}}   // metals on Deriv: free, no Twelve Data call
  if(gated)u=`${API}?action=candles&${qs()}&sym=${encodeURIComponent(sym)}&int=${TFT[tf]}`;
  else if(S.src==='binance')u=`https://api.binance.com/api/v3/klines?symbol=${sym.toUpperCase().replace('/','')}&interval=${TFB[tf]}&limit=1000`;
  else{if(!S.key)throw Error('Add your Twelve Data key in Settings');u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${TFT[tf]}&outputsize=${size||1500}&timezone=UTC&apikey=${S.key}`}
@@ -1088,6 +1089,21 @@ function fire(type,price,p){
  if(window.AndroidBridge){try{AndroidBridge.notify('SignalsPro',msg)}catch(e){}}else if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('SignalsPro',{body:msg,icon:'icon-192.png'})).catch(()=>{});
  if(S.hook)fetch(S.hook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol:S.sym,timeframe:S.tf,signal:type,price,plan:pl,time:t.toISOString().slice(0,19),indicator:'SignalsPro'})}).catch(()=>{})}
 // main loop
+// live prices: Deriv-sourced symbols (synthetics, DAX, gold, silver) stream every tick into the last candle
+const LIVE={code:null,raf:0,rt:0};
+async function liveSync(){
+ const on=curPage()==='ind'&&!document.hidden&&D&&D.src==='deriv'&&D.key===S.sym+'|'+S.tf&&!marketClosed(S.sym),want=on?D.code:null;
+ if(want===LIVE.code)return;
+ try{const ws=await dvConnect();if(LIVE.code)ws.send(JSON.stringify({forget_all:'ticks'}));LIVE.code=null;if(want){ws.send(JSON.stringify({ticks:want,subscribe:1}));LIVE.code=want}}catch(e){LIVE.code=null}}
+function liveTick(t){
+ if(!D||D.src!=='deriv'||D.code!==t.symbol||D.key!==S.sym+'|'+S.tf||curPage()!=='ind'){if(LIVE.code&&(curPage()!=='ind'||document.hidden))liveSync();return}
+ const q=+t.quote,g=DVG[S.tf];if(!(q>0)||!g)return;
+ if(Math.floor(t.epoch/g)*g*1000>D.t[0]){   // a new candle has opened: reload so the zones and signals line up
+  if(!LIVE.rt){LIVE.rt=1;delete DVC[D.code+'|'+S.tf];tick().finally(()=>{LIVE.rt=0})}return}
+ D.c[0]=q;if(q>D.h[0])D.h[0]=q;if(q<D.l[0])D.l[0]=q;
+ $('px').textContent=q.toFixed(D.dec);
+ if(!LIVE.raf)LIVE.raf=setTimeout(()=>{LIVE.raf=0;try{draw()}catch(e){}},200)}
+document.addEventListener('visibilitychange',()=>{try{liveSync()}catch(e){}});
 async function tick(){
  if(!D)$('cvw').classList.add('ld');
  try{const prevD=D;D=await load();D.key=S.sym+'|'+S.tf;R=compute(D);const px=D.c[0],PL=renderPlans(px);PLN=PL;
@@ -1102,7 +1118,7 @@ async function tick(){
   const sup=R.zones.filter(z=>!z.res&&z.lo<px).sort((a,b)=>b.hi-a.hi)[0],res=R.zones.filter(z=>z.res&&z.hi>px).sort((a,b)=>a.lo-b.lo)[0],f=z=>z?`${z.lo.toFixed(D.dec)}–${z.hi.toFixed(D.dec)} · ${SN[z.s]}`:'None';
   $('ns').textContent=f(sup);$('nr').textContent=f(res);$('zc').textContent=R.zones.length;$('ls').textContent=(()=>{const z=sigs.find(x=>x.price);return z?z.type+' '+z.price:'None yet'})();
   $('st').textContent=`Last candle ${D.t&&D.t[0]?fT.format(new Date(D.t[0]))+' · '+fD.format(new Date(D.t[0]))+' ('+(S.tz||'Africa/Johannesburg').split('/').pop().replace('_',' ')+' time)':'—'} · updated ${new Date().toLocaleTimeString()}`;if(closed){$('st').textContent='Market closed';$('shT').textContent='Market closed';$('shV').textContent=''}
-  if(!animateTick(prevD,D))draw();$('cvw').classList.remove('ld')
+  if(!animateTick(prevD,D))draw();$('cvw').classList.remove('ld');liveSync()
  }catch(e){$('cvw').classList.remove('ld');$('st').textContent='Error: '+e.message}}
 function setRun(v){run=v;clearInterval(timer);$('go').classList.toggle('stop',v);$('go').setAttribute('aria-pressed',v?'true':'false');$('pill').classList.toggle('live',v);$('pill').textContent=v?'Live':'Stopped';
  $('hint').textContent=v?'Running. Tap to stop':'Tap to start live signals';if(v){advice=0;tick();timer=setInterval(tick,S.iv*1000)}}
@@ -2218,13 +2234,14 @@ function tkPaint(FL){const fx=fxClosed(Date.now());
 async function tickerLoad(force){
  const iv=TKIV();if(!iv||TKB||scanning||document.hidden||!$('lock').classList.contains('hidden')||curPage()!=='home')return;
  if(!force&&Date.now()-TKT<iv*1000-1500)return;
- const syms=S.key?TKS.filter(x=>!isIdx(x)&&(isCrypto(x)||!fxClosed(Date.now()))):[],ix=TKS.filter(isIdx);
- if(!syms.length&&!ix.length)return;
+ const syms=S.key?TKS.filter(x=>!isIdx(x)&&!dvm(x)&&(isCrypto(x)||!fxClosed(Date.now()))):[],ix=TKS.filter(isIdx);
+ if(!syms.length&&!ix.length&&!TKS.some(dvm))return;
  TKB=true;const FL={},put=(x,p,c)=>{if(!isFinite(p))return;const o=TKD[x];if(o&&o.p!==p)FL[x]=p>o.p?1:-1;TKD[x]={p,c:isFinite(c)?c:0}};
  try{
   if(syms.length){try{const j=await(await fetch('https://api.twelvedata.com/quote?symbol='+syms.map(encodeURIComponent).join(',')+'&apikey='+encodeURIComponent(S.key))).json();
    syms.forEach(x=>{const q=syms.length===1?j:j[x];if(!q||q.status==='error'||q.close==null)return;put(x,+q.close,+q.percent_change)});
    for(let k=0;k<syms.length;k++)addCred()}catch(e){}}
+  await Promise.all(TKS.filter(dvm).map(async x=>{try{const d=await dvLoad(x,'D1',dvm(x));if(d&&d.c.length>1)put(x,d.c[0],(d.c[0]/d.c[1]-1)*100)}catch(e){}}));
   if(ix.length){let rest=ix.slice();
    await Promise.all(ix.filter(x=>!IDXS[idxKey(x)].fut).map(async x=>{try{const code=await dvIdxCode(idxKey(x)),d=code&&await dvLoad(x,'D1',code);if(d&&d.c.length>1){put(x,d.c[0],(d.c[0]/d.c[1]-1)*100);rest=rest.filter(y=>y!==x)}}catch(e){}}));   // Deriv first
    if(rest.length){try{const j=await(await fetch(`${API}?action=quote&${qs()}&syms=${rest.map(idxKey).join(',')}`)).json();
