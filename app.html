@@ -522,7 +522,7 @@ html[data-an=calm] body::after,html[data-an=calm] body::before{animation:none}
 <button class="btn" style="max-width:300px" id="btnU">Unlock</button>
 <div id="lerr" style="color:var(--sell);font-size:13px;margin-top:14px;max-width:300px;display:none"></div>
 <div class="note" style="max-width:300px;text-align:center">Subscriber access only. One device per subscription.</div>
-<div class="note sup" id="hlp" style="max-width:300px;text-align:center">Need help? <a href="tel:+27696750129">Call +27 69 675 0129</a> · <a href="https://wa.me/27696750129" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="note sup" id="hlp" style="max-width:300px;text-align:center">Need help? <a href="tel:+27847913605">Call +27 84 791 3605</a> · <a href="https://wa.me/27847913605" target="_blank" rel="noopener">WhatsApp</a></div>
 <div class="note" style="margin-top:14px;text-align:center"><a href="#" id="goReg" class="lnk">New here? Register for access</a></div></div>
 <div id="regBox" class="lbox" style="display:none">
 <div id="regForm"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Request access</div>
@@ -536,7 +536,7 @@ html[data-an=calm] body::after,html[data-an=calm] body::before{animation:none}
 <div id="rerr" style="color:var(--sell);font-size:13px;margin-top:12px;display:none"></div></div>
 <div id="regDone" style="display:none"><div style="font-size:18px;font-weight:800;margin-bottom:8px">Registration received</div><div class="note" id="regDoneMsg" style="margin:0"></div></div>
 <div class="note" style="margin-top:16px;text-align:center"><a href="#" id="goLogin" class="lnk">Already approved? Sign in</a></div>
-<div class="note sup" style="text-align:center">Need help? <a href="tel:+27696750129">Call +27 69 675 0129</a> · <a href="https://wa.me/27696750129" target="_blank" rel="noopener">WhatsApp</a></div></div>
+<div class="note sup" style="text-align:center">Need help? <a href="tel:+27847913605">Call +27 84 791 3605</a> · <a href="https://wa.me/27847913605" target="_blank" rel="noopener">WhatsApp</a></div></div>
 <div class="copy" style="margin-top:18px">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></div></div>
 
 <div id="welcome"><div id="asm" role="img" aria-label="SignalsPro logo"><svg viewBox="0 0 120 120"><g class="p" style="--tx:-540px;--ty:-300px;--rot:-300deg;--sc:2.8;--d:3.56s;--dl:0.12s"><g class="rot"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 7" opacity=".7"/></g></g><g class="p" style="--tx:0px;--ty:540px;--rot:220deg;--sc:.12;--d:3.31s;--dl:0.50s"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--accent)" stroke-width="2" opacity=".4"/></g><g class="p" style="--tx:80px;--ty:-540px;--rot:40deg;--sc:1.8;--d:2.94s;--dl:0.81s"><path d="M42 40v40M60 30v52M78 44v34" stroke="var(--text)" stroke-width="2" stroke-linecap="round" opacity=".55"/></g><g class="p" style="--tx:-580px;--ty:140px;--rot:-200deg;--sc:3;--d:2.81s;--dl:1.06s"><rect x="37" y="52" width="10" height="20" rx="2" fill="var(--sell)"/></g><g class="p" style="--tx:90px;--ty:580px;--rot:180deg;--sc:2.2;--d:2.69s;--dl:1.31s"><rect x="55" y="40" width="10" height="28" rx="2" fill="var(--buy)"/></g><g class="p" style="--tx:580px;--ty:-180px;--rot:260deg;--sc:.4;--d:2.50s;--dl:1.50s"><rect x="73" y="50" width="10" height="18" rx="2" fill="var(--buy)"/></g><g class="p" style="--tx:-500px;--ty:440px;--rot:-90deg;--sc:1.6;--d:2.38s;--dl:1.62s"><path d="M30 86L52 70l14 6 24-28" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><i class="burst"></i></div>
@@ -714,8 +714,8 @@ const qs=()=>`email=${encodeURIComponent(EM)}&dev=${encodeURIComponent(DEV)}`;
 function showLock(m){if(run)setRun(false);$('welcome').classList.remove('on');welcomeShown=false;$('lock').classList.remove('hidden');showReg(false);
  const e=$('lerr');e.textContent=m||'';
  if(m){const s=document.createElement('div');s.style.cssText='margin-top:10px;font-size:12px;color:var(--t2)';s.append('Need help? Contact support: ');
-  const a=document.createElement('a');a.href='tel:+27696750129';a.textContent='+27 69 675 0129';a.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(a);s.append(' · ');
-  const w=document.createElement('a');w.href='https://wa.me/27696750129';w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';w.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(w);e.append(s)}
+  const a=document.createElement('a');a.href='tel:+27847913605';a.textContent='+27 84 791 3605';a.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(a);s.append(' · ');
+  const w=document.createElement('a');w.href='https://wa.me/27847913605';w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';w.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(w);e.append(s)}
  e.style.display=m?'block':'none';$('hlp').style.display=m?'none':'block';$('btnU').disabled=false;$('btnU').textContent='Unlock'}
 async function check(email,silent){
  EM=email.trim().toLowerCase();if(!EM){if(!silent)showLock('Enter your email.');return}
