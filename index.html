@@ -213,35 +213,6 @@ input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(59,1
 .and .badge{color:var(--up);background:rgba(77,242,173,.1)}
 .dev .btn{width:100%}.devnote{margin:0!important;font-size:13px!important;color:var(--dim)!important}
 @media(max-width:760px){.inst{grid-template-columns:1fr}}
-/* launch gate */
-#gate{display:none;position:fixed;inset:0;z-index:200;overflow-y:auto;overflow-x:hidden;background:transparent;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));transition:opacity .8s,visibility .8s}
-html.pre #gate{display:flex}html.pre{overflow:hidden}
-html.pre:not(.go) header,html.pre:not(.go) main,html.pre:not(.go) footer{visibility:hidden}
-#gate.out{opacity:0;visibility:hidden}
-#gate .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none;animation:fl 14s ease-in-out infinite alternate}
-#gate .o1{width:520px;height:520px;background:#1f5fe0;top:-160px;left:-120px}
-#gate .o2{width:440px;height:440px;background:#0aa7c9;bottom:-140px;right:-100px;animation-delay:-5s}
-#gate .o3{width:300px;height:300px;background:#1fbf86;top:40%;left:55%;opacity:.22;animation-delay:-9s}
-@keyframes fl{to{transform:translate(50px,34px) scale(1.12)}}
-#gate:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(150,180,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(150,180,235,.06) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000,transparent 72%);mask-image:radial-gradient(ellipse at 50% 40%,#000,transparent 72%)}
-.gin{position:relative;width:min(900px,100%);text-align:center;margin:auto}
-.gin .brand{justify-content:center;font-size:24px}
-.gin h2{font-size:clamp(34px,6.4vw,70px);line-height:1;letter-spacing:-.04em;margin:26px 0 14px;font-weight:800}
-.gin>p{color:var(--mut);max-width:560px;margin:0 auto;font-size:17px}
-.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,18px);margin:42px auto 0;max-width:720px}
-.cu{position:relative;border-radius:22px;padding:2px;background:linear-gradient(160deg,rgba(69,220,247,.6),rgba(59,140,255,.12) 45%,rgba(77,242,173,.4))}
-.cu>div{border-radius:20px;padding:clamp(16px,3.4vw,30px) 6px;background:linear-gradient(170deg,rgba(18,28,50,.96),rgba(8,13,26,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.cu b{display:block;font:800 clamp(34px,8vw,76px)/1 var(--hd);letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#9cc9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cu span{display:block;margin-top:10px;font-size:clamp(10px,2vw,12px);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:700}
-.cu.pop b{animation:tk .35s}
-@keyframes tk{from{transform:translateY(-6px);opacity:.4}}
-.gmeta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 0}
-.gmeta span{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:30px;padding:8px 15px;font-size:13px;color:var(--mut)}
-.gmeta b{color:var(--ink)}
-.gprep{max-width:560px;margin:26px auto 0;border:1px solid rgba(80,160,255,.25);background:rgba(59,140,255,.07);border-radius:16px;padding:14px 18px;font-size:14px;color:#c4d6f0}
-.gprep a{color:#8bc3ff;text-decoration:underline;text-underline-offset:3px}
-.gin>p.grisk{margin:22px auto 0;max-width:620px;font-size:11.5px;color:#7d8aa5;line-height:1.6}
-@media(max-width:480px){.cu>div{border-radius:16px}.cu{border-radius:18px}}
 /* faq */
 .faq{max-width:780px;margin:auto}
 details{border-bottom:1px solid var(--line);padding:4px 0}
@@ -267,7 +238,6 @@ footer{border-top:1px solid rgba(150,180,235,.1);padding:30px 0 calc(40px + env(
 .glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(440px circle at var(--px,50%) var(--py,30%),hsla(var(--gh),100%,60%,.13),transparent 70%)}
 .prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:70;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--up));box-shadow:0 0 14px var(--cyan)}
 .tl{transition:transform .12s,opacity .7s,border-color .25s!important;will-change:transform}
-html.pre .prog,html.pre .glow{display:none}
 /* 3D logo + one-word wordmark */
 .word,.wordmark{background:linear-gradient(90deg,#ffffff 0%,#a9d4ff 55%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .wordmark{font-family:var(--hd);font-weight:800;letter-spacing:-.04em;font-size:clamp(30px,5.4vw,50px);line-height:1;margin-top:6px}
@@ -308,33 +278,13 @@ header{box-shadow:0 12px 40px rgba(0,0,0,.28)}
 .riskbox p{margin:0}.riskbox strong{color:#ffb4c2}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid rgba(120,170,255,.4);background:rgba(10,17,32,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#cfe3ff;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:.3s}
 .totop.show{opacity:1;visibility:visible;transform:none}
-html.pre .totop{display:none}
 
 /* tap to shatter, then re-form */
 .l3d.shat .l3disc,.l3d.shat .l3y,.l3d.shat .l3g{animation:l3out 1.2s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--dl,0s)*.08)}
 @keyframes l3out{0%{opacity:1;transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0))) rotate(0deg) scale(1)}100%{opacity:0;transform:translate3d(calc(var(--s,44px)*var(--fx,0)*1.5),calc(var(--s,44px)*var(--fy,0)*1.5 + var(--s,44px)*.4),calc(var(--s,44px)*(var(--z,0) + 2))) rotate(calc(var(--fr,0deg)*1.6)) scale(.35)}}
 </style>
-<script>(function(){var L=new Date("2026-11-16T00:00:00+02:00").getTime();if(Date.now()<L&&!/[?&]preview/.test(location.search)){document.documentElement.classList.add("pre")}})()</script>
 </head>
 <body>
-<div id="gate" role="dialog" aria-label="SignalsPro launch countdown">
-  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-  <div class="gin">
-    <div class="brand"><span class="l3d" data-l3d style="--s:64px"></span><span class="word">SignalsPro</span></div>
-    <div class="pill" style="margin-top:28px"><i class="dot"></i> Launching 16 November 2026</div>
-    <h2><span class="grad">Something premium</span><br>is almost here.</h2>
-    <p>Market zones, manual buy and sell plans and a symbol scanner, all in one workspace. Opens the moment the clock hits zero.</p>
-    <div class="cd" role="timer" aria-live="off">
-      <div class="cu"><div><b id="cd-d">00</b><span>Days</span></div></div>
-      <div class="cu"><div><b id="cd-h">00</b><span>Hours</span></div></div>
-      <div class="cu"><div><b id="cd-m">00</b><span>Minutes</span></div></div>
-      <div class="cu"><div><b id="cd-s">00</b><span>Seconds</span></div></div>
-    </div>
-    <div class="gmeta"><span><b>$40 USD</b> once-off</span><span>Lifetime access</span><span>Manual execution</span></div>
-    <div class="gprep"><b>Get ready:</b> create your free account at <a href="https://twelvedata.com" target="_blank" rel="noopener noreferrer">twelvedata.com</a> so your API key is ready on launch day. Questions? <a href="https://wa.me/27696750129" target="_blank" rel="noopener noreferrer">WhatsApp +27 69 675 0129</a></div>
-    <p class="grisk">Foreign exchange and CFD trading are leveraged products that carry a high risk of loss. SignalsPro is an educational analysis tool, not financial advice.</p>
-  </div>
-</div>
 <div class="bg" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <header>
@@ -463,7 +413,7 @@ html.pre .totop{display:none}
     <div style="display:grid;gap:14px">
       <div class="tip"><p><b>Keep your key private.</b> Twelve Data plans and limits are separate from your SignalsPro payment.</p></div>
       <div class="help"><h3>Need help?</h3><p>No access 5 minutes after paying, or stuck connecting your key?</p>
-        <a class="btn wa" href="https://wa.me/27696750129" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.5 3.9c1.7.7 2.3.7 3.2.6a2.700 2.700 0 0 0 1.8-1.3 2.200 2.200 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp +27 69 675 0129</a>
+        <a class="btn wa" href="https://wa.me/27847913605" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.5 3.9c1.7.7 2.3.7 3.2.6a2.700 2.700 0 0 0 1.8-1.3 2.200 2.200 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp +27 84 791 3605</a>
         <small>Include your checkout email.</small></div>
     </div>
   </div>
@@ -487,7 +437,7 @@ html.pre .totop{display:none}
     <p class="pn">Use this same email at checkout. Access is activated manually after payment is verified.</p>
     <p class="have">Already have access? <a href="./app.html">Launch the web app</a></p>
   </div></div>
-  <p class="supp rv">No access after 5 minutes? <a href="https://wa.me/27696750129" target="_blank" rel="noopener noreferrer">WhatsApp +27 69 675 0129</a></p>
+  <p class="supp rv">No access after 5 minutes? <a href="https://wa.me/27847913605" target="_blank" rel="noopener noreferrer">WhatsApp +27 84 791 3605</a></p>
   <div class="disc rv"><strong>Risk notice:</strong> Forex and CFD trading are leveraged products that carry a high risk of loss. SignalsPro is an educational analysis tool, not financial advice, and guarantees no results. Past performance is not a reliable indicator of future results.</div>
 </section>
 
@@ -495,7 +445,7 @@ html.pre .totop{display:none}
   <div class="head rv" style="text-align:center;margin-inline:auto"><h2>FAQ</h2></div>
   <div class="faq rv">
     <details><summary>How do I get SignalsPro on my phone?</summary><p>Android users download the Android app (APK) from the Get the app section and install it. iPhone and iPad users tap Launch web app and use it in the browser. Do this before you register.</p></details>
-    <details><summary>When do I get access?</summary><p>Once payment is verified, your email is added. If you wait longer than 5 minutes, WhatsApp +27 69 675 0129.</p></details>
+    <details><summary>When do I get access?</summary><p>Once payment is verified, your email is added. If you wait longer than 5 minutes, WhatsApp +27 84 791 3605.</p></details>
     <details><summary>Why am I not seeing signals?</summary><p>Add your Twelve Data API key in the app Settings. See the setup steps above.</p></details>
     <details><summary>Does it place trades for me?</summary><p>No. Every buy and sell decision is manual, with your own broker.</p></details>
     <details><summary>Is it a subscription?</summary><p>No. $40 USD once-off for lifetime access.</p></details>
@@ -575,20 +525,6 @@ size();addEventListener("resize",size);
 if(!still)requestAnimationFrame(frame);
 })();
 
-/* launch countdown */
-(function(){
-var L=new Date("2026-11-16T00:00:00+02:00").getTime(),g=document.getElementById("gate"),h=document.documentElement;
-if(!g||!h.classList.contains("pre"))return;
-var ids=["d","h","m","s"],els=ids.map(function(i){return document.getElementById("cd-"+i)}),last=[];
-function pad(n){return n<10?"0"+n:""+n}
-function tick(){
- var t=L-Date.now();
- if(t<=0){clearInterval(iv);h.classList.add("go");window.scrollTo(0,0);g.classList.add("out");setTimeout(function(){h.classList.remove("pre");h.classList.remove("go");if(window.__l3replay)window.__l3replay()},800);return}
- var v=[Math.floor(t/864e5),Math.floor(t%864e5/36e5),Math.floor(t%36e5/6e4),Math.floor(t%6e4/1e3)];
- v.forEach(function(n,i){var x=pad(n);if(last[i]!==x){els[i].textContent=x;if(last[i]!==undefined){var c=els[i].closest(".cu");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}last[i]=x}})}
-var iv=setInterval(tick,1000);tick();
-})();
-
 /* tile spotlight */
 document.querySelectorAll(".tile").forEach(function(t){t.addEventListener("pointermove",function(e){var r=t.getBoundingClientRect();t.style.setProperty("--mx",(e.clientX-r.left)+"px");t.style.setProperty("--my",(e.clientY-r.top)+"px")})});
 
@@ -662,13 +598,13 @@ form.addEventListener("submit",function(event){
  event.preventDefault();
  if(!emailInput.reportValidity())return;
  var email=emailInput.value.trim().toLowerCase();
- if(!api){if(!checkoutUrl){document.querySelector(".pn").textContent="Checkout is not available yet. Please WhatsApp +27 69 675 0129.";return}window.location.href=checkoutUrl;return}
+ if(!api){if(!checkoutUrl){document.querySelector(".pn").textContent="Checkout is not available yet. Please WhatsApp +27 84 791 3605.";return}window.location.href=checkoutUrl;return}
  var btn=form.querySelector("button"),note=document.querySelector(".pn"),old=btn.textContent;
  btn.disabled=true;btn.textContent="Creating secure checkout…";
  fetch(api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"checkout",email:email})})
  .then(function(r){return r.json()})
  .then(function(d){if(d&&d.ok&&d.url){window.location.href=d.url}else{throw 0}})
- .catch(function(){btn.disabled=false;btn.textContent=old;note.textContent="Couldn't start checkout. Please try again or WhatsApp +27 69 675 0129."});
+ .catch(function(){btn.disabled=false;btn.textContent=old;note.textContent="Couldn't start checkout. Please try again or WhatsApp +27 84 791 3605."});
 });
 })();
 
