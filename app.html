@@ -694,7 +694,7 @@ html.maint #maint{display:block}html.maint body{overflow:hidden}
 <div class="note" style="text-align:center;padding:0 6px 10px">The journal is saved on this device only. Clearing the app's data or reinstalling deletes it, so copy it out now and then.</div></section>
 <section class="page" id="p-admin">
 <div class="fh"><button class="fb" id="aBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 5.5a3 3 0 010 5.8M18.5 14.4c2 .7 3.5 2.5 3.5 5.1"/></svg></div><div><div class="ft">Admin Portal</div><div class="fk" style="margin-top:2px">Subscribers</div></div></div>
-<div id="aGate" class="card"><div style="font-size:16px;font-weight:800;margin-bottom:6px">Admin PIN</div><div class="note" style="margin:0 0 12px">Enter the PIN you set in the script properties. It is only kept in memory for 10 minutes.</div><input class="inp" id="aPin" type="password" placeholder="Admin PIN" autocomplete="off"><button class="btn" id="aGo">Unlock admin</button><div id="aErr" style="color:var(--sell);font-size:13px;margin-top:12px;display:none"></div></div>
+<div id="aGate" class="card"><div style="font-size:16px;font-weight:800;margin-bottom:6px">Admin PIN</div><div class="note" style="margin:0 0 12px">Enter the PIN you set in the script properties. It is only kept in memory for 10 minutes.</div><input class="inp" id="aPin" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Admin PIN (5+ numbers)" autocomplete="off"><button class="btn" id="aGo">Unlock admin</button><div id="aErr" style="color:var(--sell);font-size:13px;margin-top:12px;display:none"></div></div>
 <div id="aMain" style="display:none"><div id="aSum"></div><div class="tfs" id="aFlt" style="flex-wrap:wrap"></div><input class="inp" id="aQ" placeholder="Search name or email" autocapitalize="none"><label>Activate for</label><select class="inp" id="aDays"><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="0">No expiry</option></select><div id="aMsg" class="note" style="display:none;margin:0 0 10px"></div><div id="aList"></div><button class="btn ghost" id="aRef">Refresh</button></div></section>
 <section class="page" id="p-scan"><div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:12px">Market Scanner</div>
 <div class="mk"><button type="button" data-m="std">Markets</button><button type="button" data-m="syn">Synthetics</button></div>
@@ -750,13 +750,13 @@ let welcomeShown=false;
 function showWelcome(){if(welcomeShown)return;welcomeShown=true;$('welcome').classList.add('on')}
 $('wgo').onclick=()=>$('welcome').classList.remove('on');
 // access (email + one device, checked by your Google Apps Script)
-const API='https://script.google.com/macros/s/AKfycbwb9Rwp3WRm6jMYzH3eEAxLj4u-u8T7ofF485eeHP9AOMg_rCDZpXbWIyqkowcXFpg-4w/exec',GATED=API.startsWith('https');
+const API='https://script.google.com/macros/s/AKfycbyDyxcR4yLLxJ2DtJrAcXmgxUuwKp1g7pOEwNU75eoqhk2BE7bgh-1HE-PP4-7yfgp2/exec',GATED=API.startsWith('https');
 let DEV=localStorage.getItem('sp_dev');if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random());try{localStorage.setItem('sp_dev',DEV)}catch(e){}}
 let EM=localStorage.getItem('sp_em')||'';
 const qs=()=>`email=${encodeURIComponent(EM)}&dev=${encodeURIComponent(DEV)}`;
 // every signed-in request is a POST with a personal session token (never the email alone, never in the web address)
 let TOK=localStorage.getItem('sp_tok')||'',LSTEP=1;
-async function api(action,params){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,email:EM,dev:DEV,tok:TOK},params||{}))});const j=await r.json();if(j&&j.expired){TOK='';LSTEP=1;try{localStorage.removeItem('sp_tok')}catch(e){}}return j}
+async function api(action,params){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,email:EM,dev:DEV,tok:TOK},params||{}))});const tx=await r.text();let j;try{j=JSON.parse(tx)}catch(e){return{ok:false,msg:'The sign-in server answered in a way the app did not expect. The Apps Script may not be redeployed as a new version yet.'}}if(j&&j.expired){TOK='';LSTEP=1;try{localStorage.removeItem('sp_tok')}catch(e){}}return j}
 function lStep(){const two=LSTEP===2;$('codeIn').style.display=two?'':'none';$('lBack').style.display=two?'':'none';$('emailIn').style.display=two?'none':'';$('btnU').textContent=two?'Verify code':'Email me a code';if(!two)$('lnote').style.display='none'}
 // shows the login screen; any error message also gets the support contact (call + WhatsApp)
 function showLock(m){if(run)setRun(false);$('welcome').classList.remove('on');welcomeShown=false;$('lock').classList.remove('hidden');showReg(false);
@@ -2146,7 +2146,7 @@ const admCall=async(a,extra)=>{const j=await api(a,Object.assign({atok:ADMPIN},O
 function admShow(on){$('aGate').style.display=on?'none':'';$('aMain').style.display=on?'':'none'}
 function admOpen(){if(ROLE!=='admin'){page('home');return}
  if(ADMPIN&&Date.now()-ADMT<6e5){admShow(true);admLoad()}else{ADMPIN='';admShow(false);$('aPin').value='';$('aErr').style.display='none'}}
-async function admUnlock(){const v=$('aPin').value;if(!v)return;$('aGo').disabled=true;$('aGo').textContent='Checking…';$('aErr').style.display='none';
+async function admUnlock(){const v=$('aPin').value.trim();if(!v)return;if(!/^[0-9]{5,}$/.test(v)){$('aErr').textContent='The admin PIN is 5 or more numbers.';$('aErr').style.display='block';return}$('aGo').disabled=true;$('aGo').textContent='Checking…';$('aErr').style.display='none';
  try{const L=await api('admin_login',{pin:v});
   if(!L.ok){ADMPIN='';$('aErr').textContent=L.msg||'Could not unlock.';$('aErr').style.display='block'}
   else{ADMPIN=L.atok;const j=await admCall('admin_list');if(j.ok){ADMT=Date.now();ADMU=j.users;admShow(true);admRender()}else{$('aErr').textContent=j.msg||'Could not unlock.';$('aErr').style.display='block'}}}
