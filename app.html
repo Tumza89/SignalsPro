@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <script>
 // MAINTENANCE SWITCH: true = everyone sees the "upgrading our security" screen. Testers get in with their key (link ending ?preview=KEY or #preview=KEY, or tap SignalsPro 5 times on the screen and type it).
-// To open the app to everyone, change MAINT to false and upload the file again. (The page holds only a fingerprint of the key, not the key.)
+// It opens to everyone by itself at 00:00 on 8 December 2026 (see OPEN below). To open it sooner, change MAINT to false and upload the file again. (The page holds only a fingerprint of the key, not the key.)
 (function(){var MAINT=true,H="503c308fee705d9c22cefa5bc66b14d3fd01d83932f8d8824f53bf2333d38298";if(!MAINT)return;
 var d=document.documentElement;d.classList.add("maint");
 function sha(str){var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -20,6 +20,10 @@ window.__spUnlock=function(k){return tryKey(String(k||"").trim())};
 var q=null;try{var u=new URLSearchParams(location.search).get("preview"),hm=/[#&]preview=([^&]+)/.exec(location.hash);q=u||(hm?decodeURIComponent(hm[1]):null)}catch(e){}
 var k=q;if(!k){try{k=localStorage.getItem("sp_prev")}catch(e){}}
 if(k&&tryKey(k)){if(q){try{history.replaceState(null,"",location.pathname)}catch(e){}}}else if(!q){try{localStorage.removeItem("sp_prev")}catch(e){}}
+// AUTO-OPEN: at 00:00 on 8 December 2026 (South African time) the screen lifts for everyone. The time comes from your web server, so changing a phone's clock does not open it early.
+var OPEN=Date.UTC(2026,11,7,22,0,0);
+function openCheck(){if(Date.now()<OPEN||!d.classList.contains("maint"))return;try{fetch(location.pathname||"/",{method:"HEAD",cache:"no-store"}).then(function(r){var t=Date.parse(r.headers.get("Date")||"");if(t&&t<OPEN)return;d.classList.remove("maint")})["catch"](function(){})}catch(e){}}
+openCheck();setInterval(openCheck,60000);
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
