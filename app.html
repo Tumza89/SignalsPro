@@ -687,7 +687,7 @@ html.maint #maint{display:block}html.maint body{overflow:hidden}
 
 <section class="page" id="p-fund">
 <div class="fh"><button class="fb" id="fBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><text class="calDay" x="12" y="18.2" text-anchor="middle" style="fill:var(--btn);stroke:none;font-size:8.5px;font-weight:900;font-family:inherit">1</text></svg></div><div><div class="ft">Fundamentals</div><div class="fk" style="margin-top:2px">US high-impact news</div></div></div>
-<div id="fHero"></div><div id="fEvents"></div><div id="fYields"></div><div id="fCS"></div>
+<div id="fHero"></div><div id="fEvents"></div><div id="fCS"></div>
 <div class="note" id="fSt" style="text-align:center">Loading…</div>
 <div class="note" style="padding:0 6px 10px">Pre-release positioning bias only. It comes from leading data, the macro picture and price momentum, so it is not a prediction and has not been backtested. Spreads widen and prices gap at the release, so stops can slip and a trade can lose in either direction. Calendar data comes from a free public feed and can be late or wrong. Not financial advice.</div></section>
 
@@ -1965,23 +1965,8 @@ function sigCard(e){
  else head=info?'<div style="margin-top:14px"><span class="vd u0">HEADS-UP</span></div><div class="note" style="margin-top:8px">A high-impact event with no number to score, so there is no signal. Prices can move sharply on the wording or tone.</div>':PS?'<div style="margin-top:14px"><span class="vd u0">NO EDGE</span></div><div class="note" style="margin-top:8px">The leading data, macro picture and price are balanced, so there is no side to take before this release.</div>'
   :'<div class="note" style="margin-top:14px">Not enough data for a signal. Macro data is not connected, so only price momentum could be used.</div>';
  return `<div class="fcard ${dir>0?'bull':dir<0?'bear':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:18px;font-weight:800">${esc(evName(e))}<span class="imp-t ${e.impact==='High'?'hi':''}">${e.impact==='High'?'HIGH':'MED'}</span></div><div class="note" style="margin:3px 0 0">${when} · SAST${info?'':' · Forecast '+(e.forecast||'—')+' · Previous '+(e.previous||'—')}</div></div><span class="pillx up"><span class="cd" data-t="${d.getTime()}">${fmtCd(d.getTime()-now)}</span></span></div>${compRows(e)}${head}${why?'<div class="note" style="margin-top:10px;opacity:.8">Why: '+why+'</div>':''}</div>`}
-// yields panel: context only, it does not change any signal. Data is end of day (FRED).
-function yieldsCard(){
- const r=FD&&FD.macro&&FD.macro.rates;if(!r||r.y2==null)return'';
- const bp=v=>v==null?'—':(v>0?'▲ ':v<0?'▼ ':'')+Math.abs(Math.round(v*100))+' bp',pc=v=>v==null?'—':v.toFixed(2)+'%',lv=v=>v==null?'—':(Math.round(v*100))+' bp';
- const cell='font-family:var(--mono);text-align:right;font-size:13px',hd='margin:0;text-align:right';
- const row=(n,l,c5,c20,curve)=>`<div style="font-weight:700;font-size:13px">${n}</div><div style="${cell}">${curve?lv(l):pc(l)}</div><div style="${cell}">${bp(c5)}</div><div style="${cell}">${bp(c20)}</div>`;
- const notes=[];
- if(r.y2c5!=null)notes.push(r.y2c5>=.10?'The 2-year yield rose '+Math.round(r.y2c5*100)+' bp this week: the market is leaning to higher rates for longer.':r.y2c5<=-.10?'The 2-year yield fell '+Math.round(-r.y2c5*100)+' bp this week: the market is leaning to easier policy.':'The 2-year yield is little changed this week, so rate expectations are steady.');
- if(r.real10c5!=null)notes.push(r.real10c5>=.08?'Real yields are rising, which tends to weigh on gold and growth stocks.':r.real10c5<=-.08?'Real yields are falling, which tends to support gold and growth stocks.':'Real yields are steady.');
- if(r.curve!=null)notes.push(r.curve<0?'The curve is inverted: short rates are above long rates.':r.curvec20!=null&&r.curvec20>=.15?'The curve has been steepening over the past month.':'The curve is positive and not moving much.');
- return `<div class="fcard"><div class="fk">Yields · context only</div>
- <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px 6px;margin-top:12px;align-items:baseline"><div></div><div class="note" style="${hd}">Now</div><div class="note" style="${hd}">5 days</div><div class="note" style="${hd}">20 days</div>
- ${row('2-year',r.y2,r.y2c5,r.y2c20)}${row('10-year',r.y10,r.y10c5,r.y10c20)}${row('10-yr real',r.real10,r.real10c5,r.real10c20)}${row('2s10s curve',r.curve,r.curvec5,r.curvec20,1)}</div>
- ${notes.map(t=>`<div class="note">${t}</div>`).join('')}
- <div class="note" style="opacity:.8">Context only: this does not change any signal. End-of-day data${r.asof?' as of '+r.asof:''}, so today's moves show tomorrow.</div></div>`}
 function renderFund(){
- if(!FD)return;try{$('fYields').innerHTML=yieldsCard()}catch(e){}const now=Date.now(),span=SHOWALL?30:14,
+ if(!FD)return;const now=Date.now(),span=SHOWALL?30:14,
   ev=(FD.events||[]).filter(e=>showEv(e)).filter(e=>{const t=Date.parse(e.date);return t>now&&t<now+span*864e5}).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
  $('fHero').innerHTML=ev.length?heroCard(ev[0]):'';
  $('fEvents').innerHTML=(ev.length?ev.map(sigCard).join(''):'<div class="fcard"><div class="note">No high-impact US release in this window.'+(FD.evErr?' (Calendar feed problem: '+FD.evErr+')':'')+'</div></div>')+'<button class="btn ghost" onclick="SHOWALL=!SHOWALL;renderFund()">'+(SHOWALL?'Show fewer':'Show the next 30 days')+'</button>'+(()=>{const last=Math.max(0,...(FD.events||[]).map(e=>Date.parse(e.date)||0));return last?'<div class="note" style="text-align:center">The calendar feed lists releases up to '+new Date(last).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})+'. Nothing further ahead is available'+(SHOWALL?', so the 30-day view can only show what the feed has.':'.')+'</div>':''})();
