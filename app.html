@@ -720,7 +720,7 @@ function renderAcct(){
  const a=ACC||{},cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):'—',
   until=a.expires===undefined?'—':a.expires?new Date(a.expires+'T12:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'No expiry date',
   left=a.expires?Math.ceil((new Date(a.expires+'T23:59:00+02:00')-Date.now())/864e5):null,
-  rows=[['Email',EM||'—'],['Plan',a.role==='admin'?'Admin':'Lifetime'],['Status',a.status===undefined?'—':cap(a.status)],['Access until',until+(left!=null&&left>=0?' ('+left+(left===1?' day':' days')+' left)':left!=null?' (expired)':'')]];
+  rows=[['Email',EM||'—'],['Plan',a.role==='admin'?'Admin':'Lifetime plan'],['Status',a.status===undefined?'—':cap(a.status)],['Access until',until+(left!=null&&left>=0?' ('+left+(left===1?' day':' days')+' left)':left!=null?' (expired)':'')]];
  const el=$('acctRows');if(el)el.innerHTML=rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid rgba(var(--w),.08)"><span class="note" style="margin:0">${r[0]}</span><b style="font-size:14px;text-align:right;word-break:break-all">${esc(r[1])}</b></div>`).join('')}
 function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();tickerLoad()}
 // restores a saved session (on load and every 15 minutes)
@@ -2407,7 +2407,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.11.24.8';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.07.1';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
