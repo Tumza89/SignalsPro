@@ -346,7 +346,7 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #thPanel .tile .tt i{display:none}
 #thPanel .dv{height:1px;margin:14px 8px;background:rgba(var(--w),.1)}
 
-/* ===== v2: type, depth, plan ladder, festive ===== */
+/* ===== v2: type, depth, plan ladder ===== */
 .trk{margin-top:14px;padding:12px 14px 12px;border-radius:14px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.1)}.trkh{font:800 12px/1.4 var(--mono);letter-spacing:.5px}
 .trkb{position:relative;height:10px;border-radius:6px;background:rgba(var(--w),.08);margin:14px 6px 24px}.trkr,.trkg{position:absolute;top:0;bottom:0}
 .trkr{left:0;background:linear-gradient(90deg,rgba(var(--sellr),.75),rgba(var(--sellr),.25));border-radius:6px 0 0 6px}.trkg{background:linear-gradient(90deg,rgba(var(--buyr),.25),rgba(var(--buyr),.75));border-radius:0 6px 6px 0}
@@ -372,16 +372,6 @@ html::after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;opac
 .lad .lm.tp{background:var(--buy);color:var(--buy)}.lad .lm.tp u{color:var(--buy)}
 .lad .lm.en{background:var(--accent);color:var(--accent)}.lad .lm.en u{color:var(--accent)}
 .lad .lm.nw{width:3px;height:18px;border-radius:2px;border:0;background:var(--text);color:var(--text)}
-#fest{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(3,3,8,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#fest.on{display:flex;animation:pi .5s cubic-bezier(.22,1,.36,1)}
-#festCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:none;border-radius:0;cursor:default}
-#fest .fc{position:relative;max-width:360px;width:100%;text-align:center;padding:34px 26px 26px;border-radius:30px;background:var(--panel);border:1px solid rgba(var(--w),.14);box-shadow:0 0 60px var(--glow),inset 0 1px 0 rgba(var(--w),.14)}
-#fest .fbr{font:800 11px/1 var(--mono);letter-spacing:4px;color:var(--wait);margin-bottom:14px}
-#fest.on .fc>*{animation:pi .7s cubic-bezier(.22,1,.36,1) both}#fest.on .fc>:nth-child(2){animation-delay:.08s}#fest.on .fc>:nth-child(3){animation-delay:.16s}#fest.on .fc>:nth-child(4){animation-delay:.24s}#fest.on .fc>:nth-child(5){animation-delay:.32s}#fest.on .fc>:nth-child(6){animation-delay:.4s}#fest.on .fc>:nth-child(7){animation-delay:.48s}
-#fest .fe{font-size:50px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 0 22px var(--glow))}
-#fest .fh1{font-size:28px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(90deg,var(--text),var(--wait),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-#fest .fm{font-size:15px;line-height:1.6;color:var(--t2);margin:14px 0 22px}
-#fest .fs{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--t2);margin-top:14px;font-weight:700}
 
 .kz{margin-bottom:12px}.kzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:15px}.kzh span{font:700 11px var(--mono);color:var(--t2)}
 .kzc{font:800 22px var(--mono);letter-spacing:-.02em;margin:6px 0 2px}.kzr{margin-top:12px;padding-top:12px;border-top:1px solid rgba(var(--w),.08)}
@@ -2357,37 +2347,7 @@ $('notif').onclick=()=>{
   AndroidBridge.ensureExact();AndroidBridge.test();syncAlarms();$('notif').textContent='Test sent: close the app and wait 1 min';setTimeout(()=>{$('notif').textContent='Send test alert'},6000)}catch(e){}return}
  window.Notification?Notification.requestPermission().then(p=>{$('notif').textContent=p==='granted'?'Alerts on':'Alerts blocked';renderCk()}):$('notif').textContent='Not supported'};
 
-// festive wishes: Dec 25, Dec 31, Jan 1 (device date). Shown once, only on that day. Test: add ?fest=xmas|nye|ny to the URL.
-(function(){
- const pad=n=>String(n).padStart(2,'0'),FD={
-  xmas:{e:'🎄',t:'Merry Christmas',m:'Wishing you and your loved ones a warm, peaceful and joyful Christmas. Thank you for trading with SignalsPro. Liquidity is often thin on holidays, so enjoy the day and trade with care.',snow:1},
-  nye:{e:'🥂',t:'Happy New Year’s Eve',m:'Thank you for being part of SignalsPro this year. Here’s to a safe, steady and successful year ahead. Celebrate responsibly and see you in the new year.'},
-  ny:{e:'🎆',t:'Happy New Year',m:'Wishing you a prosperous, healthy and disciplined year ahead. May every plan you make be patient, every stop be respected and every target be met. We’re glad to have you with us.'}};
- const today=()=>{const d=new Date(),mo=d.getMonth()+1,dy=d.getDate();return mo===12&&dy===25?'xmas':mo===12&&dy===31?'nye':mo===1&&dy===1?'ny':null};
- const q=(location.search.match(/[?&]fest=(xmas|nye|ny)/)||[])[1];
- let raf=0;
- function close(k,key){cancelAnimationFrame(raf);const f=$('fest');f.classList.remove('on');if(!q)try{localStorage.setItem('sp_fest',key)}catch(e){}}
- function show(k,key){
-  const d=FD[k],nd=new Date(),yr=nd.getFullYear()+(nd.getMonth()>=6?1:0),f=$('fest')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'fest'}));
-  const t=k==='nye'?d.t:k==='ny'?d.t+' '+yr:d.t;
-  f.innerHTML=`<canvas id="festCv"></canvas><div class="fc"><div class="l3d" data-l3d style="--s:84px;margin:0 auto 4px"></div><div class="fbr">SIGNALSPRO</div><div class="fe">${d.e}</div><div class="fh1">${t}</div><div class="fm">${d.m}</div><button class="btn" id="festGo">Continue</button><div class="fs">The SignalsPro team</div></div>`;
-  for(let i=LG.length-1;i>=0;i--)if(!LG[i].el.isConnected)LG.splice(i,1);
-  const lg=f.querySelector('[data-l3d]');if(lg)mk3d(lg);
-  f.classList.add('on');$('festGo').onclick=()=>close(k,key);
-  const cv=$('festCv'),g=cv.getContext('2d'),r=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*r;cv.height=innerHeight*r;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cols=['#ffcc00','#3b82f6','#06b6d4','#00ff55','#ff3b30','#ffffff'],N=d.snow?70:90;
-  const P=Array.from({length:N},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height-cv.height,s:(d.snow?2+Math.random()*3.5:3+Math.random()*4)*r,v:(d.snow?.6+Math.random()*1.1:1.4+Math.random()*2.2)*r,w:Math.random()*6,c:d.snow?'#fff':cols[Math.random()*cols.length|0]}));
-  (function f2(){raf=requestAnimationFrame(f2);g.clearRect(0,0,cv.width,cv.height);
-   P.forEach(p=>{p.y+=p.v;p.w+=.03;p.x+=Math.sin(p.w)*.6*r;if(p.y>cv.height+10){p.y=-10;p.x=Math.random()*cv.width}
-    g.globalAlpha=d.snow?.85:.9;g.fillStyle=p.c;if(d.snow){g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}else{g.save();g.translate(p.x,p.y);g.rotate(p.w);g.fillRect(-p.s,-p.s/2,p.s*2,p.s);g.restore()}})})();
- }
- function tick(){
-  const k=q||today();if(!k||!$('lock').classList.contains('hidden')||$('welcome').classList.contains('on')||$('fest')&&$('fest').classList.contains('on'))return;
-  const d=new Date(),key=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+':'+k;
-  if(!q){let seen='';try{seen=localStorage.getItem('sp_fest')||''}catch(e){}if(seen===key)return}
-  show(k,key)}
- setInterval(tick,1500);setTimeout(tick,800)})();
+
 
 // ===== Session open watch: London open (DAX) and New York open (NDX, DJI) =====
 // Cash-session holidays (hard coded to the end of 2027; extend yearly). Weekends are handled separately.
