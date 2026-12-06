@@ -505,6 +505,9 @@ html[data-an=sweep] body::after{inset:0;filter:none;background:linear-gradient(1
 /* animation: calm (almost still) */
 html[data-an=calm] body::after,html[data-an=calm] body::before{animation:none}
 
+/* pure black and pure white: no tinted glow layers behind the pages */
+body::before,body::after{display:none!important}
+body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!important}   /* the closed menu no longer leaks a coloured edge */
 </style></head>
 <body>
 
@@ -753,8 +756,8 @@ $('menuBtn').onclick=()=>thOpen(true);$('thBack').onclick=()=>thOpen(false);
 const DARK={w:'255,255,255',text:'#ffffff',t2:'#a0a0b0',btn:'#000000',buy:'#00ff55',sell:'#ff3b30',wait:'#ffcc00',buyr:'0,255,85',sellr:'255,59,48',waitr:'255,204,0',up:'#4fd18b',dn:'#e0605e',mid:'#4a4a64',warnt:'#ffe28a',dgrt:'#ffb3ad',cvbg:'rgba(0,0,0,.25)',sh:'rgba(0,0,0,.28)',card:'rgba(255,255,255,.045)',ga:.35,pa:.45,dark:1};
 const LIGHT={w:'15,23,42',text:'#0f172a',t2:'#64748b',btn:'#ffffff',buy:'#16a34a',sell:'#dc2626',wait:'#d97706',buyr:'22,163,74',sellr:'220,38,38',waitr:'217,119,6',up:'#16a34a',dn:'#dc2626',mid:'#cbd5e1',warnt:'#92400e',dgrt:'#991b1b',cvbg:'rgba(15,23,42,.04)',sh:'rgba(15,23,42,.08)',card:'rgba(255,255,255,.92)',ga:.2,pa:.25,dark:0};
 const THEMES={
- midnight:Object.assign({},DARK,{n:'Dark',a:'#3b82f6',a2:'#06b6d4',rgb:'59,130,246',bg:['#050508','#0a0a12','#080812']}),
- daylight:Object.assign({},LIGHT,{n:'Light',a:'#2563eb',a2:'#06b6d4',rgb:'37,99,235',bg:['#f4f6fb','#eef2f9','#f8fafc']})};
+ midnight:Object.assign({},DARK,{n:'Dark',a:'#3b82f6',a2:'#06b6d4',rgb:'59,130,246',bg:['#000000','#000000','#000000']}),
+ daylight:Object.assign({},LIGHT,{n:'Light',a:'#2563eb',a2:'#06b6d4',rgb:'37,99,235',bg:['#ffffff','#ffffff','#ffffff']})};
 const TSTYLE={midnight:['float','aurora'],daylight:['float','calm']};
 const SUNI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOONI='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
 const hexRgb=h=>{h=h.replace('#','');return parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)};
