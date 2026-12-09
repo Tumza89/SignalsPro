@@ -507,10 +507,13 @@ html[data-an=calm] body::after,html[data-an=calm] body::before{animation:none}
 
 /* pure black and pure white: no tinted glow layers behind the pages */
 body::before,body::after{display:none!important}
+#offBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:60;display:none;padding:9px 16px;border-radius:999px;background:#1c1c24;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
+html.off #offBar{display:block}
 body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!important}   /* the closed menu no longer leaks a coloured edge */
 </style></head>
 <body>
 
+<div id="offBar" role="status">Offline · showing saved data</div>
 <div id="lock"><div class="l3d big" data-l3d style="--s:150px"></div>
 <div class="wm">Signals<span>Pro</span></div><div class="sub" style="margin:6px 0 26px">Premium market zones. Live.</div>
 <div id="loginBox" class="lbox"><input type="email" class="inp" id="emailIn" placeholder="Your subscriber email" autocapitalize="none" autocomplete="email" style="max-width:300px;text-align:center">
@@ -1111,12 +1114,18 @@ function liveTick(t){
  $('px').textContent=q.toFixed(D.dec);
  if(!LIVE.raf)LIVE.raf=setTimeout(()=>{LIVE.raf=0;try{draw()}catch(e){}},200)}
 document.addEventListener('visibilitychange',()=>{try{liveSync()}catch(e){}});
+// offline: remember the last chart (300 candles) and the last fundamentals so the app still opens with something to show
+function saveSnap(d){try{const n=Math.min(300,d.n||d.c.length),pk=a=>a.slice(0,n);localStorage.setItem('sp_snap',JSON.stringify({key:S.sym+'|'+S.tf,dec:d.dec,t:pk(d.t),o:pk(d.o),h:pk(d.h),l:pk(d.l),c:pk(d.c),v:pk(d.v||d.t.map(()=>0))}))}catch(e){}}
+function readSnap(){try{const x=JSON.parse(localStorage.getItem('sp_snap')||'null');if(!x||x.key!==S.sym+'|'+S.tf)return null;x.n=x.c.length;x.offline=true;return x}catch(e){return null}}
+async function loadMain(){try{const d=await load();saveSnap(d);return d}catch(e){const sn=readSnap();if(sn&&(!navigator.onLine||/reach|internet|network|fetch|server/i.test(e.message||'')))return sn;throw e}}
+function offUI(){document.documentElement.classList.toggle('off',!navigator.onLine)}
+addEventListener('offline',offUI);addEventListener('online',()=>{offUI();try{tick()}catch(e){}try{loadFund(true)}catch(e){}});offUI();
 async function tick(){
  if(!D)$('cvw').classList.add('ld');
- try{const prevD=D;D=await load();D.key=S.sym+'|'+S.tf;R=compute(D);const px=D.c[0],PL=renderPlans(px);PLN=PL;
+ try{const prevD=D;D=await loadMain();D.key=S.sym+'|'+S.tf;R=compute(D);const px=D.c[0],PL=renderPlans(px);PLN=PL;
   const closed=marketClosed(S.sym);
   if(prevD&&prevD.key!==D.key){advice=0;advAt=null}
-  if(run&&!closed){if(R.b){advice=1;advAt={t:D.t[0],px,atr:R.atr}}if(R.s){advice=-1;advAt={t:D.t[0],px,atr:R.atr}}const now=Date.now()/1000;
+  if(run&&!closed&&!D.offline){if(R.b){advice=1;advAt={t:D.t[0],px,atr:R.atr}}if(R.s){advice=-1;advAt={t:D.t[0],px,atr:R.atr}}const now=Date.now()/1000;
    if(R.b&&now-lastB>=P.cool){fire('BUY',px,PL.buy);lastB=now}if(R.s&&now-lastS>=P.cool){fire('SELL',px,PL.sell);lastS=now}}
   // the label expires: after 6 candles without a new touch, or when a candle closes 1.5 ATR against the signal
   if(advice&&advAt){const bar=BARMS[S.tf]||9e5,age=(D.t[0]-advAt.t)/bar,cl=D.c[1]!=null?D.c[1]:px,adverse=advice>0?advAt.px-cl:cl-advAt.px;if(closed||age>6||adverse>1.5*advAt.atr){advice=0;advAt=null}}
@@ -1124,7 +1133,7 @@ async function tick(){
   $('sym').innerHTML=esc(`${S.sym} · ${S.tf}`)+synSub(S.sym,0,1);$('px').textContent=px.toFixed(D.dec);
   const sup=R.zones.filter(z=>!z.res&&z.lo<px).sort((a,b)=>b.hi-a.hi)[0],res=R.zones.filter(z=>z.res&&z.hi>px).sort((a,b)=>a.lo-b.lo)[0],f=z=>z?`${z.lo.toFixed(D.dec)}–${z.hi.toFixed(D.dec)} · ${SN[z.s]}`:'None';
   $('ns').textContent=f(sup);$('nr').textContent=f(res);$('zc').textContent=R.zones.length;$('ls').textContent=(()=>{const z=sigs.find(x=>x.price);return z?z.type+' '+z.price:'None yet'})();
-  $('st').textContent=`Last candle ${D.t&&D.t[0]?fT.format(new Date(D.t[0]))+' · '+fD.format(new Date(D.t[0]))+' ('+(S.tz||'Africa/Johannesburg').split('/').pop().replace('_',' ')+' time)':'—'} · updated ${new Date().toLocaleTimeString()}`;if(closed){$('st').textContent='Market closed';$('shT').textContent='Market closed';$('shV').textContent=''}
+  $('st').textContent=`Last candle ${D.t&&D.t[0]?fT.format(new Date(D.t[0]))+' · '+fD.format(new Date(D.t[0]))+' ('+(S.tz||'Africa/Johannesburg').split('/').pop().replace('_',' ')+' time)':'—'} · ${D.offline?'offline, showing saved data':'updated '+new Date().toLocaleTimeString()}`;if(closed){$('st').textContent='Market closed';$('shT').textContent='Market closed';$('shV').textContent=''}
   if(!animateTick(prevD,D))draw();$('cvw').classList.remove('ld');liveSync()
  }catch(e){$('cvw').classList.remove('ld');$('st').textContent='Error: '+e.message}}
 function setRun(v){run=v;clearInterval(timer);$('go').classList.toggle('stop',v);$('go').setAttribute('aria-pressed',v?'true':'false');$('pill').classList.toggle('live',v);$('pill').textContent=v?'Live':'Stopped';
@@ -1828,8 +1837,10 @@ const skel=n=>Array.from({length:n},()=>'<div class="fcard sk"><i style="width:3
 async function loadFund(force){
  if(!force&&FD&&Date.now()-FDT<600000){renderFund();return}
  FDLOAD=true;$('fSt').textContent='Loading fundamentals…';if(!FD){$('fEvents').innerHTML=skel(3);renderNews()}
- try{const j=await api('fund');if(j.ok===false){FDLOAD=false;if(!FD)$('fEvents').innerHTML='';showLock(j.msg);return}FD=j;FDT=Date.now();FDLOAD=false;renderFund();renderNews();syncAlarms()}
- catch(e){FDLOAD=false;if(!FD)$('fEvents').innerHTML='';renderNews();$('fSt').textContent='Cannot load fundamentals. Check your internet and try again.'}}
+ try{const j=await api('fund');if(j.ok===false){FDLOAD=false;if(!FD)$('fEvents').innerHTML='';showLock(j.msg);return}FD=j;FDT=Date.now();FDLOAD=false;try{localStorage.setItem('sp_fd',JSON.stringify({t:Date.now(),fd:j}))}catch(e){}renderFund();renderNews();syncAlarms()}
+ catch(e){FDLOAD=false;if(!FD){try{const sv=JSON.parse(localStorage.getItem('sp_fd')||'null');if(sv&&sv.fd){FD=sv.fd;FDT=0}}catch(_){}}
+  if(FD){renderFund();renderNews();$('fSt').textContent='Offline: showing the last saved fundamentals. They refresh when you are back online.'}
+  else{$('fEvents').innerHTML='';renderNews();$('fSt').textContent='Cannot load fundamentals. Check your internet and try again.'}}}
 async function priceCheck(){
  const L=['EUR/USD','GBP/USD','USD/JPY','AUD/USD'],it=[],px={};
  for(let i=0;i<L.length;i++){$('fSt').textContent='Checking '+L[i]+' ('+(i+1)+'/4)…';
@@ -2407,7 +2418,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.07.1';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.09.1';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
