@@ -1851,12 +1851,32 @@ async function loadFund(force){
  catch(e){FDLOAD=false;if(!FD){try{const sv=JSON.parse(localStorage.getItem('sp_fd')||'null');if(sv&&sv.fd){FD=sv.fd;FDT=0}}catch(_){}}
   if(FD){renderFund();renderNews();$('fSt').textContent='Offline: showing the last saved fundamentals. They refresh when you are back online.'}
   else{$('fEvents').innerHTML='';renderNews();$('fSt').textContent='Cannot load fundamentals. Check your internet and try again.'}}}
-async function priceCheck(){
+async function priceCheck(auto){
  const L=['EUR/USD','GBP/USD','USD/JPY','AUD/USD'],it=[],px={};
  for(let i=0;i<L.length;i++){$('fSt').textContent='Checking '+L[i]+' ('+(i+1)+'/4)…';
   try{const d=await load(L[i],'M5');addCred();px[L[i]]={t:d.t,o:d.o,c:d.c};const c=d.c,b=c[Math.min(288,c.length-1)],cc=L[i].replace('/','');it.push({base:cc.slice(0,3),quote:cc.slice(3),chg:(c[0]-b)/b})}catch(e){$('fSt').textContent=e.message;break}
   if(i<L.length-1)await sleep(8000)}
- if(it.length>=3){LASTST={st:calcStrength(it),t:Date.now()};RX={t:Date.now(),px}}renderFund();syncAlarms()}
+ const ok=it.length>=3;if(ok){LASTST={st:calcStrength(it),t:Date.now()};RX={t:Date.now(),px}}renderFund();syncAlarms();return ok}
+// price momentum runs by itself 1 hour and 20 minutes before every scored release (while the app is open)
+const PM_SLOTS=[[60,40],[20,2]];   // [minutes before the release, latest minutes-before at which a late check is still worth running]
+const getPM=()=>{try{return JSON.parse(localStorage.getItem('sp_pm')||'{}')}catch(e){return{}}};
+const setPM=o=>{const k=Object.keys(o);if(k.length>240)k.sort().slice(0,k.length-200).forEach(x=>delete o[x]);try{localStorage.setItem('sp_pm',JSON.stringify(o))}catch(e){}};
+const pmEvents=()=>(FD&&FD.events||[]).filter(e=>showEv(e)&&!(FW[e.k]&&FW[e.k].info)).map(e=>({e,id:e.k+'|'+e.date,t:Date.parse(e.date)})).filter(x=>x.t);
+function nextPM(){const now=Date.now(),D=getPM();let best=null;
+ pmEvents().forEach(x=>PM_SLOTS.forEach(([m,late])=>{const at=x.t-m*6e4;if(D[x.id+'|'+m]||x.t-late*6e4<=now)return;const when=Math.max(at,now);if(!best||when<best.at)best={at:when,mins:m,e:x.e}}));return best}
+let PMBUSY=false;
+async function autoPM(){
+ if(PMBUSY||!FD||!S.key||!GATED||!EM||!TOK||!navigator.onLine||scanning||fxClosed(Date.now()))return;
+ const now=Date.now(),D=getPM();
+ for(const x of pmEvents()){for(const [m,late] of PM_SLOTS){
+  const key=x.id+'|'+m,ak=key+'|n';
+  if(D[key]||(D[ak]||0)>=3)continue;
+  if(now>=x.t-m*6e4&&now<x.t-late*6e4){
+   PMBUSY=true;D[ak]=(D[ak]||0)+1;setPM(D);let ok=false;
+   try{ok=await priceCheck(true)}catch(e){}
+   if(ok){const d2=getPM();d2[key]=Date.now();setPM(d2);try{renderFund()}catch(e){}}
+   PMBUSY=false;return}}}}
+setInterval(autoPM,3e4);setTimeout(autoPM,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoPM,1500)});
 const GAUGE=(sc,l,rt)=>`<div class="gauge"><i style="left:${(sc+3)/6*100}%"></i></div><div class="gl"><span>${l}</span><span>${rt}</span></div>`;
 const colr=v=>v>0?'var(--buy)':v<0?'var(--sell)':'var(--wait)',pc=v=>v==null?'—':(v>=0?'+':'')+v.toFixed(2)+'%';
 const CCY_PAIR={EUR:['EUR/USD',1],GBP:['GBP/USD',1],AUD:['AUD/USD',1],NZD:['NZD/USD',1],JPY:['USD/JPY',-1],CAD:['USD/CAD',-1],CHF:['USD/CHF',-1]};
@@ -1920,7 +1940,7 @@ function sigCard(e){
   head=`<div style="margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 0"><span class="vd u${t.side==='BUY'?1:-1}">${t.side} ${t.sym.replace('/','')}</span><span class="dots">${conv} confidence${PS&&confPct(conv,PS.total)!=null?' · '+confPct(conv,PS.total)+'%':''}<i class="${nd>0?'on':''}"></i><i class="${nd>1?'on':''}"></i><i class="${nd>2?'on':''}"></i></span></div>
   <div style="margin-top:12px;font-weight:800">${open>now?'Open position at '+hm(open)+' SAST':'Open window is on now'}</div><div class="note" style="margin:2px 0 0">1 minute before the ${hm(d.getTime())} release. USD ${dir>0?'bullish':'bearish'}.</div>
   <div style="margin-top:12px">${chipRow(ps)}</div><div class="note" style="margin:6px 0 0">Tap to open the gold chart. Take entry, stop and targets from the Indicator zone plan.</div>`;
-  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'not checked'}`+(e.k==='FOMC'&&oddsPu()!=null?' · '+oddsTxt():'')}
+  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'not checked yet'}`+(e.k==='FOMC'&&oddsPu()!=null?' · '+oddsTxt():'')}
  else head=info?'<div style="margin-top:14px"><span class="vd u0">HEADS-UP</span></div><div class="note" style="margin-top:8px">A high-impact event with no number to score, so there is no signal. Prices can move sharply on the wording or tone.</div>':PS?'<div style="margin-top:14px"><span class="vd u0">NO EDGE</span></div><div class="note" style="margin-top:8px">The leading data, macro picture and price are balanced, so there is no side to take before this release.</div>'
   :'<div class="note" style="margin-top:14px">Not enough data for a signal. Macro data is not connected, so only price momentum could be used.</div>';
  return `<div class="fcard ${dir>0?'bull':dir<0?'bear':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:18px;font-weight:800">${esc(evName(e))}<span class="imp-t ${e.impact==='High'?'hi':''}">${e.impact==='High'?'HIGH':'MED'}</span></div><div class="note" style="margin:3px 0 0">${when} · SAST${info?'':' · Forecast '+(e.forecast||'—')+' · Previous '+(e.previous||'—')}</div></div><span class="pillx up"><span class="cd" data-t="${d.getTime()}">${fmtCd(d.getTime()-now)}</span></span></div>${compRows(e)}${head}${why?'<div class="note" style="margin-top:10px;opacity:.8">Why: '+why+'</div>':''}</div>`}
@@ -1930,7 +1950,8 @@ function renderFund(){
  $('fHero').innerHTML=ev.length?heroCard(ev[0]):'';
  $('fEvents').innerHTML=(ev.length?ev.map(sigCard).join(''):'<div class="fcard"><div class="note">No high-impact US release in this window.'+(FD.evErr?' (Calendar feed problem: '+FD.evErr+')':'')+'</div></div>')+'<button class="btn ghost" onclick="SHOWALL=!SHOWALL;renderFund()">'+(SHOWALL?'Show fewer':'Show the next 30 days')+'</button>'+(()=>{const last=Math.max(0,...(FD.events||[]).map(e=>Date.parse(e.date)||0));return last?'<div class="note" style="text-align:center">The calendar feed lists releases up to '+new Date(last).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})+'. Nothing further ahead is available'+(SHOWALL?', so the 30-day view can only show what the feed has.':'.')+'</div>':''})();
  const age=LASTST?Math.round((Date.now()-LASTST.t)/6e4):null;
- $('fCS').innerHTML=`<button class="btn ghost" onclick="priceCheck()">Update price momentum (4 credits)</button><div class="note" style="text-align:center">${LASTST?'Last checked '+(age<1?'just now':age+' min ago')+'. ':'Optional. '}Run it shortly before the release for the freshest signal.</div>`;
+ const nx=nextPM();
+ $('fCS').innerHTML=`<div class="fcard" style="text-align:left"><div class="fk">Price momentum · automatic</div><div class="note" style="margin:8px 0 0">${S.key?(LASTST?'Last checked '+(age<1?'just now':age+' min ago')+'. ':'Not checked yet. ')+(nx?'Next automatic check: '+(new Date(nx.at).toLocaleString('en-ZA',{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}))+' SAST, '+nx.mins+' minutes before '+esc(evName(nx.e))+'.':'It checks by itself 1 hour and 20 minutes before every release.'):'Add your data key in Settings and price momentum will update by itself 1 hour and 20 minutes before every release.'}</div><div class="note" style="margin:6px 0 0">It runs while the app is open. Each check uses 4 data credits.</div></div>`;
  $('fSt').innerHTML='Updated '+new Date(FDT).toLocaleTimeString()+' · <a href="#" style="color:var(--accent)" onclick="loadFund(true);return false">Refresh</a>'}
 // today's news: card on Home, warning bar everywhere, and a chime 15 minutes before
 const sastKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg'}).format(d),sastHM=d=>d.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'});
@@ -2428,7 +2449,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.10.1';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.10.2';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
