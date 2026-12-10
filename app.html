@@ -637,9 +637,9 @@ body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!
 
 <section class="page" id="p-fund">
 <div class="fh"><button class="fb" id="fBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><text class="calDay" x="12" y="18.2" text-anchor="middle" style="fill:var(--btn);stroke:none;font-size:8.5px;font-weight:900;font-family:inherit">1</text></svg></div><div><div class="ft">Fundamentals</div><div class="fk" style="margin-top:2px">US high-impact news</div></div></div>
-<div id="fHero"></div><div id="fEvents"></div><div id="fCS"></div>
+<div id="fHero"></div><div id="fEvents"></div>
 <div class="note" id="fSt" style="text-align:center">Loading…</div>
-<div class="note" style="padding:0 6px 10px">Pre-release positioning bias only. It comes from leading data, the macro picture and price momentum, so it is not a prediction and has not been backtested. Spreads widen and prices gap at the release, so stops can slip and a trade can lose in either direction. Calendar data comes from a free public feed and can be late or wrong. Not financial advice.</div></section>
+</section>
 
 <section class="page" id="p-hist">
 <div class="fh"><button class="fb" id="jBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></div><div><div class="ft">Journal</div><div class="fk" style="margin-top:2px">Mark your results</div></div></div>
@@ -669,9 +669,9 @@ body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<label>Home ticker</label><select class="inp" id="tkSel"><option value="0">Off</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option><option value="600">Every 10 min</option></select><div class="note" style="margin:-4px 0 10px">Uses 1 data credit per forex, gold or crypto symbol (6) each refresh, only while the Home page is open. Indices use none.</div>
+<label>Home ticker</label><select class="inp" id="tkSel"><option value="0">Off</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option><option value="600">Every 10 min</option></select>
 <button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn red" id="logout">Log out</button>
-<div class="note">Zone and scanner alerts fire only while the app is open and started. In the Android app, news alerts are scheduled on the phone and also arrive when the app is closed. Open the app now and then so they stay up to date.</div></div></section>
+</div></section>
 
 <footer class="copy">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></footer>
 <nav id="nav"><i id="navInd"></i>
@@ -1862,8 +1862,6 @@ const PM_SLOTS=[[60,40],[20,2]];   // [minutes before the release, latest minute
 const getPM=()=>{try{return JSON.parse(localStorage.getItem('sp_pm')||'{}')}catch(e){return{}}};
 const setPM=o=>{const k=Object.keys(o);if(k.length>240)k.sort().slice(0,k.length-200).forEach(x=>delete o[x]);try{localStorage.setItem('sp_pm',JSON.stringify(o))}catch(e){}};
 const pmEvents=()=>(FD&&FD.events||[]).filter(e=>showEv(e)&&!(FW[e.k]&&FW[e.k].info)).map(e=>({e,id:e.k+'|'+e.date,t:Date.parse(e.date)})).filter(x=>x.t);
-function nextPM(){const now=Date.now(),D=getPM();let best=null;
- pmEvents().forEach(x=>PM_SLOTS.forEach(([m,late])=>{const at=x.t-m*6e4;if(D[x.id+'|'+m]||x.t-late*6e4<=now)return;const when=Math.max(at,now);if(!best||when<best.at)best={at:when,mins:m,e:x.e}}));return best}
 let PMBUSY=false;
 async function autoPM(){
  if(PMBUSY||!FD||!S.key||!GATED||!EM||!TOK||!navigator.onLine||scanning||fxClosed(Date.now()))return;
@@ -1940,7 +1938,7 @@ function sigCard(e){
   head=`<div style="margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 0"><span class="vd u${t.side==='BUY'?1:-1}">${t.side} ${t.sym.replace('/','')}</span><span class="dots">${conv} confidence${PS&&confPct(conv,PS.total)!=null?' · '+confPct(conv,PS.total)+'%':''}<i class="${nd>0?'on':''}"></i><i class="${nd>1?'on':''}"></i><i class="${nd>2?'on':''}"></i></span></div>
   <div style="margin-top:12px;font-weight:800">${open>now?'Open position at '+hm(open)+' SAST':'Open window is on now'}</div><div class="note" style="margin:2px 0 0">1 minute before the ${hm(d.getTime())} release. USD ${dir>0?'bullish':'bearish'}.</div>
   <div style="margin-top:12px">${chipRow(ps)}</div><div class="note" style="margin:6px 0 0">Tap to open the gold chart. Take entry, stop and targets from the Indicator zone plan.</div>`;
-  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'not checked yet'}`+(e.k==='FOMC'&&oddsPu()!=null?' · '+oddsTxt():'')}
+  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'—'}`+(e.k==='FOMC'&&oddsPu()!=null?' · '+oddsTxt():'')}
  else head=info?'<div style="margin-top:14px"><span class="vd u0">HEADS-UP</span></div><div class="note" style="margin-top:8px">A high-impact event with no number to score, so there is no signal. Prices can move sharply on the wording or tone.</div>':PS?'<div style="margin-top:14px"><span class="vd u0">NO EDGE</span></div><div class="note" style="margin-top:8px">The leading data, macro picture and price are balanced, so there is no side to take before this release.</div>'
   :'<div class="note" style="margin-top:14px">Not enough data for a signal. Macro data is not connected, so only price momentum could be used.</div>';
  return `<div class="fcard ${dir>0?'bull':dir<0?'bear':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:18px;font-weight:800">${esc(evName(e))}<span class="imp-t ${e.impact==='High'?'hi':''}">${e.impact==='High'?'HIGH':'MED'}</span></div><div class="note" style="margin:3px 0 0">${when} · SAST${info?'':' · Forecast '+(e.forecast||'—')+' · Previous '+(e.previous||'—')}</div></div><span class="pillx up"><span class="cd" data-t="${d.getTime()}">${fmtCd(d.getTime()-now)}</span></span></div>${compRows(e)}${head}${why?'<div class="note" style="margin-top:10px;opacity:.8">Why: '+why+'</div>':''}</div>`}
@@ -1948,10 +1946,7 @@ function renderFund(){
  if(!FD)return;const now=Date.now(),span=SHOWALL?30:14,
   ev=(FD.events||[]).filter(e=>showEv(e)).filter(e=>{const t=Date.parse(e.date);return t>now&&t<now+span*864e5}).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
  $('fHero').innerHTML=ev.length?heroCard(ev[0]):'';
- $('fEvents').innerHTML=(ev.length?ev.map(sigCard).join(''):'<div class="fcard"><div class="note">No high-impact US release in this window.'+(FD.evErr?' (Calendar feed problem: '+FD.evErr+')':'')+'</div></div>')+'<button class="btn ghost" onclick="SHOWALL=!SHOWALL;renderFund()">'+(SHOWALL?'Show fewer':'Show the next 30 days')+'</button>'+(()=>{const last=Math.max(0,...(FD.events||[]).map(e=>Date.parse(e.date)||0));return last?'<div class="note" style="text-align:center">The calendar feed lists releases up to '+new Date(last).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})+'. Nothing further ahead is available'+(SHOWALL?', so the 30-day view can only show what the feed has.':'.')+'</div>':''})();
- const age=LASTST?Math.round((Date.now()-LASTST.t)/6e4):null;
- const nx=nextPM();
- $('fCS').innerHTML=`<div class="fcard" style="text-align:left"><div class="fk">Price momentum · automatic</div><div class="note" style="margin:8px 0 0">${S.key?(LASTST?'Last checked '+(age<1?'just now':age+' min ago')+'. ':'Not checked yet. ')+(nx?'Next automatic check: '+(new Date(nx.at).toLocaleString('en-ZA',{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'}))+' SAST, '+nx.mins+' minutes before '+esc(evName(nx.e))+'.':'It checks by itself 1 hour and 20 minutes before every release.'):'Add your data key in Settings and price momentum will update by itself 1 hour and 20 minutes before every release.'}</div><div class="note" style="margin:6px 0 0">It runs while the app is open. Each check uses 4 data credits.</div></div>`;
+ $('fEvents').innerHTML=(ev.length?ev.map(sigCard).join(''):'<div class="fcard"><div class="note">No high-impact US release in this window.'+(FD.evErr?' (Calendar feed problem: '+FD.evErr+')':'')+'</div></div>');
  $('fSt').innerHTML='Updated '+new Date(FDT).toLocaleTimeString()+' · <a href="#" style="color:var(--accent)" onclick="loadFund(true);return false">Refresh</a>'}
 // today's news: card on Home, warning bar everywhere, and a chime 15 minutes before
 const sastKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg'}).format(d),sastHM=d=>d.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Johannesburg'});
@@ -2449,7 +2444,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.10.2';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.10.3';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
