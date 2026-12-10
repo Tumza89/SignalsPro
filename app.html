@@ -1787,9 +1787,19 @@ function inflation(m){
  const be=m.rates&&m.rates.be10;if(be!=null){if(be>=2.4){sc+=.5;notes.push('Market inflation expectations are high ('+be.toFixed(2)+'%)')}else if(be<=2.1){sc-=.5;notes.push('Market inflation expectations are low ('+be.toFixed(2)+'%)')}}
  sc=clamp(sc,-3,3);return{sc,label:sc>=1?'Running hot':sc<=-1?'Cooling':'Moderate',notes}}
 // 2) what the bond market is pricing, and the risk mood
+// What the market expects from the Fed. Best source: the market's odds for the coming decision (via the script). Fallback: the 2-year yield against today's rate.
+let FODDS=null;
+const oddsPu=()=>FODDS&&FODDS.exp!=null&&Date.now()-FODDS.t<6e5?clamp(FODDS.exp/25,-3,3):null;   // expected number of 25 bp hikes (negative = cuts)
+function oddsTxt(){const n=bp=>bp===0?'Hold':(bp>0?'Hike ':'Cut ')+Math.abs(bp)+' bp';return 'Market odds: '+FODDS.opts.slice(0,3).map(x=>n(x.bp)+' '+Math.round(x.p*100)+'%').join(' · ')}
+async function loadOdds(){
+ if(!FD||!FD.events||!GATED||!EM||!TOK)return;
+ const now=Date.now(),e=FD.events.filter(x=>x.k==='FOMC').map(x=>({d:x.date,t:Date.parse(x.date)})).find(x=>x.t&&now>x.t-36*36e5&&now<x.t+6*36e5);
+ if(!e){FODDS=null;return}
+ try{const j=await api('fedodds',{date:e.d});if(j&&j.ok&&j.exp!=null){FODDS=Object.assign({},j,{t:Date.now()});renderFund();renderNews()}else if(!FODDS||Date.now()-FODDS.t>6e5)FODDS=null}catch(_){}}
 function pricing(m){
- if(!m||!m.rates||m.rates.y2==null)return null;const r=m.rates,ff=m.fedUpper-.125,gap=r.y2-ff,Pu=clamp(gap/.25,-3,3),vix=r.vix;
- return{r,gap,Pu,label:Pu>=1?'The market is pricing rate hikes, or rates staying high':Pu<=-1?'The market is pricing rate cuts':'Market pricing is close to the current rate',
+ const od=oddsPu(),hasR=!!(m&&m.rates&&m.rates.y2!=null);if(!hasR&&od==null)return null;
+ const r=hasR?m.rates:{},ff=hasR?m.fedUpper-.125:0,gap=hasR?r.y2-ff:0,Pu=od!=null?od:clamp(gap/.25,-3,3),vix=r.vix,th=od!=null?.5:1;
+ return{r,gap,Pu,odds:od!=null,label:Pu>=th?'The market is pricing rate hikes, or rates staying high':Pu<=-th?'The market is pricing rate cuts':'Market pricing is close to the current rate',
   risk:vix==null?null:vix>=22?'Risk-off':vix<=14?'Risk-on':'Neutral',mood:vix==null?0:vix>=22?-1:vix<=14?1:0}}
 function growth(m){if(!m)return null;const L=labour(m),i=m.inf;let sc=0;
  if(i){if(i.rsMM!=null){if(i.rsMM>=.5)sc+=.5;else if(i.rsMM<=0)sc-=.5}if(i.gdp!=null){if(i.gdp>=2.5)sc+=.5;else if(i.gdp<=1)sc-=.5}}
@@ -1837,7 +1847,7 @@ const skel=n=>Array.from({length:n},()=>'<div class="fcard sk"><i style="width:3
 async function loadFund(force){
  if(!force&&FD&&Date.now()-FDT<600000){renderFund();return}
  FDLOAD=true;$('fSt').textContent='Loading fundamentals…';if(!FD){$('fEvents').innerHTML=skel(3);renderNews()}
- try{const j=await api('fund');if(j.ok===false){FDLOAD=false;if(!FD)$('fEvents').innerHTML='';showLock(j.msg);return}FD=j;FDT=Date.now();FDLOAD=false;try{localStorage.setItem('sp_fd',JSON.stringify({t:Date.now(),fd:j}))}catch(e){}renderFund();renderNews();syncAlarms()}
+ try{const j=await api('fund');if(j.ok===false){FDLOAD=false;if(!FD)$('fEvents').innerHTML='';showLock(j.msg);return}FD=j;FDT=Date.now();FDLOAD=false;try{localStorage.setItem('sp_fd',JSON.stringify({t:Date.now(),fd:j}))}catch(e){}renderFund();renderNews();syncAlarms();loadOdds()}
  catch(e){FDLOAD=false;if(!FD){try{const sv=JSON.parse(localStorage.getItem('sp_fd')||'null');if(sv&&sv.fd){FD=sv.fd;FDT=0}}catch(_){}}
   if(FD){renderFund();renderNews();$('fSt').textContent='Offline: showing the last saved fundamentals. They refresh when you are back online.'}
   else{$('fEvents').innerHTML='';renderNews();$('fSt').textContent='Cannot load fundamentals. Check your internet and try again.'}}}
@@ -1910,7 +1920,7 @@ function sigCard(e){
   head=`<div style="margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 0"><span class="vd u${t.side==='BUY'?1:-1}">${t.side} ${t.sym.replace('/','')}</span><span class="dots">${conv} confidence${PS&&confPct(conv,PS.total)!=null?' · '+confPct(conv,PS.total)+'%':''}<i class="${nd>0?'on':''}"></i><i class="${nd>1?'on':''}"></i><i class="${nd>2?'on':''}"></i></span></div>
   <div style="margin-top:12px;font-weight:800">${open>now?'Open position at '+hm(open)+' SAST':'Open window is on now'}</div><div class="note" style="margin:2px 0 0">1 minute before the ${hm(d.getTime())} release. USD ${dir>0?'bullish':'bearish'}.</div>
   <div style="margin-top:12px">${chipRow(ps)}</div><div class="note" style="margin:6px 0 0">Tap to open the gold chart. Take entry, stop and targets from the Indicator zone plan.</div>`;
-  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'not checked'}`}
+  why=`Leading data ${f1(PS.lean*2)} · Macro ${f1(PS.M*.4)} · Price momentum ${PS.hasPrice?f1(PS.cs*.5):'not checked'}`+(e.k==='FOMC'&&oddsPu()!=null?' · '+oddsTxt():'')}
  else head=info?'<div style="margin-top:14px"><span class="vd u0">HEADS-UP</span></div><div class="note" style="margin-top:8px">A high-impact event with no number to score, so there is no signal. Prices can move sharply on the wording or tone.</div>':PS?'<div style="margin-top:14px"><span class="vd u0">NO EDGE</span></div><div class="note" style="margin-top:8px">The leading data, macro picture and price are balanced, so there is no side to take before this release.</div>'
   :'<div class="note" style="margin-top:14px">Not enough data for a signal. Macro data is not connected, so only price momentum could be used.</div>';
  return `<div class="fcard ${dir>0?'bull':dir<0?'bear':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:18px;font-weight:800">${esc(evName(e))}<span class="imp-t ${e.impact==='High'?'hi':''}">${e.impact==='High'?'HIGH':'MED'}</span></div><div class="note" style="margin:3px 0 0">${when} · SAST${info?'':' · Forecast '+(e.forecast||'—')+' · Previous '+(e.previous||'—')}</div></div><span class="pillx up"><span class="cd" data-t="${d.getTime()}">${fmtCd(d.getTime()-now)}</span></span></div>${compRows(e)}${head}${why?'<div class="note" style="margin-top:10px;opacity:.8">Why: '+why+'</div>':''}</div>`}
@@ -1947,7 +1957,7 @@ function renderNews(){
  evs.forEach(e=>{const d=e.t-now,id=e.k+'|'+e.date,q=d>0&&d<=9e5?preSignal(e):null,tx=q&&q.dir?sigTxt(q):'';
   if(d>0&&d<=9e4&&!NA[id+'|b']&&!(FW[e.k]&&FW[e.k].info)){NA[id+'|a']=1;NA[id+'|b']=1;sv();if(q&&q.dir){const t0=pairSignals(q.dir)[0];logSig({src:'news',sym:t0.sym,type:t0.side,ev:evName(e),conv:q.conv,cf:confPct(q.conv,q.total),evId:id,rel:e.t})}nn(tx?`OPEN NOW: ${tx} · ${esc(evName(e))} at ${sastHM(new Date(e.t))}`:`${esc(evName(e))} at ${sastHM(new Date(e.t))}. No signal.`,'Open window')}
   else if(d>0&&d<=9e5&&!NA[id+'|a']){NA[id+'|a']=1;sv();nn(`${esc(evName(e))} in ${Math.max(1,Math.round(d/6e4))} minutes.${tx?' Signal: '+tx+'.':''}`,'High-impact news')}})}
-setInterval(renderNews,30000);setInterval(()=>{if(GATED&&EM&&!document.hidden)loadFund(true)},9e5);
+setInterval(renderNews,30000);setInterval(()=>{if(!document.hidden)loadOdds()},12e4);setInterval(()=>{if(GATED&&EM&&!document.hidden)loadFund(true)},9e5);
 $('fundBtn').onclick=()=>{thOpen(false);page('fund')};$('fBack').onclick=()=>page('home');
 // journal: every alert is logged here and you mark the result
 const srcN={zone:'Zone',scan:'Scanner',news:'News'};let JF='all',jClr=0;
@@ -2418,7 +2428,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.09.1';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.10.1';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
