@@ -1,6 +1,6 @@
 // SignalsPro service worker.
 // Change VERSION on every release and keep it the same as APP_VER in index.html: it makes phones drop the old files and pick up the new ones.
-const VERSION = '2026.12.10.1';
+const VERSION = '2026.12.10.2';
 const CACHE = 'signalspro-' + VERSION;
 const FONTS = 'signalspro-fonts';                       // fonts are kept between versions so the app looks right offline
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png'];
