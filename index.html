@@ -160,7 +160,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 120px;color:#85858f;font-
     </div>
   </div>
   <nav class="menu" id="menu" aria-label="Main navigation"><div class="wrap in">
-    <a class="l" href="#top">Home</a><a class="l" href="#system">The system</a><a class="l" href="#method">How it works</a><a class="l" href="#install">Get the app</a><a class="l" href="#setup">Setup</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a>
+    <a class="l" href="#top">Home</a><a class="l" href="#system">The system</a><a class="l" href="#method">How it works</a><a class="l" href="#install">Get the app</a><a class="l" href="#setup">Setup</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a><a class="l" href="./affiliate.html">Affiliates</a>
     <a class="btn go" href="#pricing">Get SignalsPro</a>
   </div></nav>
 </header>
@@ -276,7 +276,17 @@ b.onclick=function(){set(!h.classList.contains("open"))};
 document.querySelectorAll("#menu a").forEach(function(a){a.addEventListener("click",function(){set(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();
 /* checkout */
-document.getElementById("pf").addEventListener("submit",function(e){e.preventDefault();window.location.href="https://www.paypal.com/ncp/payment/S4CE8GXNLSQ3C"});
+/* affiliate referral tracking */
+const AFF="https://script.google.com/macros/s/AKfycbzp2rfrEnBSFbV_XFBm5Q8NHsrvjzpo2P1EwV8c38eq029lIumwv5PKO9J2TAWaA-j8Dg/exec";
+function affDev(){let d=localStorage.getItem("sp_dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem("sp_dev",d)}return d}
+(function(){try{const r=(new URLSearchParams(location.search).get("ref")||"").toUpperCase();
+ if(/^[A-Z0-9]{6,10}$/.test(r)){localStorage.setItem("sp_ref",JSON.stringify({c:r,t:Date.now()}));
+  fetch(AFF,{method:"POST",body:JSON.stringify({action:"track_click",code:r,dev:affDev()}),keepalive:true}).catch(function(){})}}catch(e){}})();
+function affCode(){try{const o=JSON.parse(localStorage.getItem("sp_ref")||"null");return o&&Date.now()-o.t<45*864e5?o.c:""}catch(e){return ""}}
+document.getElementById("pf").addEventListener("submit",async function(e){e.preventDefault();
+ const code=affCode(),email=document.getElementById("em").value;
+ if(code){try{await Promise.race([fetch(AFF,{method:"POST",body:JSON.stringify({action:"track_checkout",code:code,email:email,dev:affDev()}),keepalive:true}),new Promise(function(r){setTimeout(r,2000)})])}catch(x){}}
+ window.location.href="https://www.paypal.com/ncp/payment/S4CE8GXNLSQ3C"});
 /* apk only on Android */
 (function(){var a=/Android/i.test(navigator.userAgent),b=document.getElementById("apkBtn"),n=document.getElementById("apkNote");if(a)n.hidden=true;else b.hidden=true})();
 
