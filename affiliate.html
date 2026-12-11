@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+<title>SignalsPro Affiliates</title>
+<style>
+:root{color-scheme:dark;--c:#45dcf7;--l:#1c1c20;--m:#a3a3ab;--f:Montserrat,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:var(--f);line-height:1.55}
+.w{width:min(560px,calc(100% - 36px));margin:auto}.wide{width:min(900px,calc(100% - 36px))}
+header{border-bottom:1px solid var(--l);padding:max(14px,env(safe-area-inset-top)) 0 14px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;text-decoration:none}:root{--cyan:#45dcf7;--up:#4df2ad;--dn:#ff7690}
+h1{font-size:clamp(28px,7vw,42px);line-height:1;margin:34px 0 8px;text-transform:uppercase;font-weight:900;letter-spacing:-.03em}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:34px 0 12px}
+p.s{color:var(--m);margin:0 0 22px;font-size:15px}
+.tabs{display:flex;gap:8px;margin:0 0 20px}.tabs button,.link{background:none;border:0;color:var(--m);font:700 14px var(--f);cursor:pointer;padding:8px 0;margin-right:14px;text-transform:uppercase}
+.tabs button.on{color:#fff;border-bottom:2px solid var(--c)}.link{text-transform:none;font-weight:600;color:var(--c);padding:0;margin:0}
+label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;margin:0 0 6px}
+input[type=text],input[type=email],input[type=password]{width:100%;background:#000;border:1px solid #3a3a42;border-radius:14px;padding:15px 16px;color:#fff;font:600 16px var(--f);margin-bottom:14px}
+input:focus{outline:none;border-color:var(--c)}
+.b{width:100%;background:#fff;color:#000;border:0;border-radius:16px;padding:17px;font:800 15px var(--f);text-transform:uppercase;cursor:pointer}
+.b:disabled{opacity:.5}.b.o{background:none;color:#fff;border:2px solid #fff}
+.m{min-height:22px;font-size:14px;margin:12px 0 0}.er{color:#ff7690}.ok{color:#4df2ad}
+.rule{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--m);margin:-6px 0 14px}.rule span.y{color:#4df2ad}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--m);margin:0 0 16px}.chk input{margin-top:4px}
+a{color:var(--c)}
+.hp{position:absolute;left:-9999px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.t{border:1px solid #133b4b;border-radius:18px;padding:16px;background:#050f14}.t small{display:block;color:var(--m);font-size:11px;text-transform:uppercase;font-weight:700}.t b{font-size:26px;font-weight:900}
+.card{border:1px solid #133b4b;border-radius:20px;padding:18px;background:#050f14;margin:14px 0}
+.lk{display:flex;gap:8px}.lk input{margin:0;font-size:14px}.lk .b{width:auto;padding:0 20px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 8px;border-bottom:1px solid var(--l);text-align:left;white-space:nowrap}th{color:var(--m);font-size:11px;text-transform:uppercase}
+.tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#1c1c20}.tag.approved{background:#0e3a2a;color:#4df2ad}.tag.paid{background:#fff;color:#000}.tag.reversed{background:#3a1018;color:#ff7690}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.l3d{--accent:var(--cyan);--buy:var(--up);--sell:var(--dn);--glow:rgba(59,140,255,.42);position:relative;display:block;width:var(--s,44px);height:var(--s,44px);flex:none;perspective:calc(var(--s,44px)*6);touch-action:none;cursor:grab;color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.l3d:active{cursor:grabbing}
+.l3d.big{animation:l3fl 5s ease-in-out infinite}
+@keyframes l3fl{50%{transform:translateY(-10px)}}@keyframes l3spin{to{transform:rotate(360deg)}}
+.l3s{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.l3y,.l3disc,.l3g{position:absolute;inset:0}
+.l3d svg{display:block;width:100%;height:100%;max-width:none;overflow:visible;fill:none}
+.l3a{stroke:var(--accent)}.l3b{fill:var(--buy)}.l3sell{fill:var(--sell)}
+.l3rg{transform-origin:60px 60px;animation:l3spin 16s linear infinite}
+.l3disc{inset:4%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);box-shadow:0 0 calc(var(--s,44px)*.5) var(--glow);transform:translateZ(calc(var(--s,44px)*-.22))}
+.l3y1{transform:translateZ(calc(var(--s,44px)*-.14))}.l3y2{transform:translateZ(calc(var(--s,44px)*-.03))}.l3y3{transform:translateZ(calc(var(--s,44px)*.07))}.l3y4{transform:translateZ(calc(var(--s,44px)*.16))}
+.l3g{inset:6%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at var(--gx,35%) var(--gy,30%),rgba(255,255,255,.28),transparent 55%);transform:translateZ(calc(var(--s,44px)*.2))}
+.l3disc,.l3y,.l3g{transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0)));animation:l3in 3.8s cubic-bezier(.22,.8,.25,1) both;animation-delay:var(--dl,0s)}
+.l3disc{--z:-.22;--dl:1.6s;--fx:0;--fy:0;--fr:0deg}
+.l3y1{--z:-.14;--dl:.2s;--fx:-1.5;--fy:-.9;--fr:-150deg}
+.l3y2{--z:-.03;--dl:.6s;--fx:-1.3;--fy:1.2;--fr:120deg}
+.l3y3{--z:.07;--dl:1s;--fx:1.4;--fy:1.1;--fr:-100deg}
+.l3y4{--z:.16;--dl:1.4s;--fx:1.6;--fy:-1.1;--fr:170deg}
+.l3g{--z:.2;--dl:2.6s;--fx:0;--fy:0;--fr:0deg}
+@keyframes l3in{0%{opacity:0;transform:translate3d(calc(var(--s,44px)*var(--fx,0)),calc(var(--s,44px)*var(--fy,0)),calc(var(--s,44px)*(var(--z,0) + 1.8))) rotate(var(--fr,0deg)) scale(.3)}55%{opacity:1}100%{opacity:1;transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0))) rotate(0deg) scale(1)}}
+.l3d.shat .l3disc,.l3d.shat .l3y,.l3d.shat .l3g{animation:l3out 1.2s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--dl,0s)*.08)}
+@keyframes l3out{0%{opacity:1;transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0))) rotate(0deg) scale(1)}100%{opacity:0;transform:translate3d(calc(var(--s,44px)*var(--fx,0)*1.5),calc(var(--s,44px)*var(--fy,0)*1.5 + var(--s,44px)*.4),calc(var(--s,44px)*(var(--z,0) + 2))) rotate(calc(var(--fr,0deg)*1.6)) scale(.35)}}
+.hero-l{margin:34px 0 0}.hero-l+h1{margin-top:18px}
+</style></head><body>
+<header><div class="w wide bar"><a class="brand" href="./"><span class="l3d" data-l3d style="--s:38px"></span>SignalsPro <span style="color:var(--c)">Affiliates</span></a><button class="link" id="out" hidden>Sign out</button></div></header>
+
+<main class="w" id="vAuth">
+  <div class="l3d hero-l" data-l3d style="--s:92px"></div>
+  <h1>Earn 25% on every successful referral</h1><p class="s">Share your personal link. When someone you refer buys SignalsPro and their payment is verified, that is a successful referral and you earn $10.</p>
+  <div class="tabs"><button class="on" id="tI">Sign in</button><button id="tR">Register</button></div>
+  <form id="fI"><label for="li">Email</label><input id="li" type="email" autocomplete="username" required>
+    <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+    <button class="b">Sign in</button><p class="m" id="mI"></p><button type="button" class="link" id="fg">Forgot password?</button></form>
+  <form id="fR" hidden><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label for="rn">Full name</label><input id="rn" type="text" autocomplete="name" required>
+    <label for="re">Email</label><input id="re" type="email" autocomplete="email" required>
+    <label for="rp">Password</label><input id="rp" type="password" autocomplete="new-password" required>
+    <div class="rule" id="rl"><span data-r="8">8+ characters</span><span data-r="a">a letter</span><span data-r="n">a number</span><span data-r="s">a special character</span></div>
+    <label class="chk"><input type="checkbox" id="rt"><span>I agree to the <a href="./affiliate-terms.html" target="_blank" rel="noopener">affiliate terms</a>. I will not promise profits or guaranteed returns.</span></label>
+    <button class="b">Create account</button><p class="m" id="mR"></p></form>
+</main>
+
+<main class="w" id="vVerify" hidden><h1>Confirm your email</h1><p class="s" id="vs">Enter the 6-digit code we emailed you. Check your spam folder.</p>
+  <form id="fV"><label for="vc">Code</label><input id="vc" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><button class="b">Confirm</button><p class="m" id="mV"></p></form></main>
+
+<main class="w" id="vForgot" hidden><h1>Reset password</h1><p class="s">We will email you a 6-digit code.</p>
+  <form id="fF1"><label for="fe">Email</label><input id="fe" type="email" required><button class="b">Send code</button></form>
+  <form id="fF2" hidden><label for="fc">Code</label><input id="fc" type="text" inputmode="numeric" maxlength="6" required><label for="fp">New password</label><input id="fp" type="password" autocomplete="new-password" required><button class="b">Set new password</button></form>
+  <p class="m" id="mF"></p><button class="link" id="bk">Back to sign in</button></main>
+
+<main class="w wide" id="vDash" hidden>
+  <h1 id="hi">Welcome</h1><p class="s">You earn <b id="pc"></b>% ($<span id="ps"></span>) per successful referral. Commissions become payable <span id="hd"></span> days after the referral is confirmed; payouts start from $<span id="mp"></span>.</p>
+  <div class="card"><label>Your personal link</label><div class="lk"><input id="lk" type="text" readonly><button class="b" id="cp">Copy</button></div></div>
+  <div class="tiles"><div class="t"><small>Link clicks</small><b id="s1">0</b></div><div class="t"><small>Checkouts started</small><b id="s2">0</b></div><div class="t"><small>Successful referrals</small><b id="s3">0</b></div>
+    <div class="t"><small>Pending</small><b id="e1">$0</b></div><div class="t"><small>Payable</small><b id="e2">$0</b></div><div class="t"><small>Paid</small><b id="e3">$0</b></div></div>
+  <h2>Your successful referrals</h2><div class="tw"><table><thead><tr><th>Date</th><th>Buyer</th><th>Commission</th><th>Status</th><th>Payable on</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <h2>Payout details</h2><form class="card" id="fP"><label for="pn">Name</label><input id="pn" type="text" required><label for="pp">PayPal email for payouts</label><input id="pp" type="email">
+    <label for="pw">Password (needed only to change the payout email)</label><input id="pw" type="password" autocomplete="current-password"><button class="b">Save</button><p class="m" id="mP"></p></form>
+  <h2>Change password</h2><form class="card" id="fC"><label for="cp0">Current password</label><input id="cp0" type="password" autocomplete="current-password" required><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password" required><button class="b o">Change password</button><p class="m" id="mC"></p></form>
+  <button class="link" id="ao">Sign out of all devices</button><p class="s" style="margin-top:28px;font-size:12px">Questions? WhatsApp support: <a href="https://wa.me/27847913605">+27 84 791 3605</a>. Never promise profits or guaranteed results when you share your link.</p>
+</main>
+
+<script>
+/* 3D logo: drag to spin and tilt, tap to flip, hover tilts it, eases back to face front */
+(function(){
+var HTML='<div class="l3s"><i class="l3disc"></i>'+
+'<div class="l3y l3y1"><svg viewBox="0 0 120 120"><circle class="l3a l3rg" cx="60" cy="60" r="54" stroke-width="1.5" stroke-dasharray="3 7" opacity=".7"/><circle class="l3a" cx="60" cy="60" r="42" stroke-width="2" opacity=".35"/></svg></div>'+
+'<div class="l3y l3y2"><svg viewBox="0 0 120 120"><path d="M42 40v40M60 30v52M78 44v34" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg></div>'+
+'<div class="l3y l3y3"><svg viewBox="0 0 120 120"><rect class="l3sell" x="37" y="52" width="10" height="20" rx="2"/><rect class="l3b" x="55" y="40" width="10" height="28" rx="2"/><rect class="l3b" x="73" y="50" width="10" height="18" rx="2"/></svg></div>'+
+'<div class="l3y l3y4"><svg viewBox="0 0 120 120"><path class="l3a" d="M30 86L52 70l14 6 24-28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><i class="l3g"></i></div>';
+var LG=[],raf=0,calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function shatter(o){if(o.busy)return;o.busy=true;var el=o.el;o.vx=o.vy=0;el.classList.add("shat");setTimeout(function(){el.classList.remove("shat");setTimeout(function(){o.busy=false},4400)},3200)}
+function make(el){
+ el.innerHTML=HTML;var o={el:el,rx:0,ry:0,vx:0,vy:0,hx:null,hy:null,drag:false,t0:0,lx:0,ly:0,mv:0,idle:0};LG.push(o);
+ el.addEventListener("pointerdown",function(e){try{el.setPointerCapture(e.pointerId)}catch(_){}o.drag=true;o.lx=e.clientX;o.ly=e.clientY;o.mv=0;o.t0=Date.now();o.vx=o.vy=0;o.hx=o.hy=null});
+ el.addEventListener("pointermove",function(e){
+  if(o.drag){var dx=e.clientX-o.lx,dy=e.clientY-o.ly;o.lx=e.clientX;o.ly=e.clientY;o.mv+=Math.abs(dx)+Math.abs(dy);o.ry+=dx*1.1;o.rx=Math.max(-70,Math.min(70,o.rx-dy*1.1));o.vy=dx*1.1;o.vx=-dy*1.1;o.idle=Date.now()}
+  else if(e.pointerType==="mouse"){var r=el.getBoundingClientRect();o.hy=((e.clientX-r.left)/r.width-.5)*50;o.hx=-((e.clientY-r.top)/r.height-.5)*50}});
+ function end(){if(!o.drag)return;o.drag=false;o.idle=Date.now();if(o.mv<6&&Date.now()-o.t0<350)shatter(o)}
+ el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+ el.addEventListener("pointerleave",function(){o.hx=o.hy=null});
+ el.addEventListener("click",function(e){e.preventDefault();e.stopPropagation()});
+ el.addEventListener("contextmenu",function(e){e.preventDefault()})}
+function tick(o,now){
+ if(!o.drag){
+  o.ry+=o.vy;o.rx+=o.vx;o.vy*=.94;o.vx*=.94;
+  var quiet=now-o.idle>2200&&Math.abs(o.vy)<.3&&Math.abs(o.vx)<.3,face=Math.round(o.ry/360)*360,ty=null,tx=0;
+  if(o.hy!=null){ty=face+o.hy;tx=o.hx}else if(quiet){ty=face+(calm?0:Math.sin(now/1700)*10);tx=calm?0:Math.cos(now/2100)*5}
+  if(ty!=null){o.ry+=(ty-o.ry)*.08;o.rx+=(tx-o.rx)*.08}}
+ var n=((o.ry%360)+540)%360-180,st=o.el.style;
+ st.setProperty("--rx",o.rx.toFixed(1)+"deg");st.setProperty("--ry",o.ry.toFixed(1)+"deg");
+ st.setProperty("--gx",(50+n/180*45).toFixed(0)+"%");st.setProperty("--gy",(40-o.rx/70*30).toFixed(0)+"%")}
+function loop(){raf=requestAnimationFrame(loop);if(document.hidden)return;var now=Date.now();
+ LG.forEach(function(o){if(o.el.getClientRects().length)tick(o,now)})}
+Array.prototype.forEach.call(document.querySelectorAll("[data-l3d]"),make);
+if(LG.length)raf=requestAnimationFrame(loop);
+window.__l3replay=function(){document.querySelectorAll(".l3disc,.l3y,.l3g").forEach(function(n){n.style.animation="none";void n.offsetWidth;n.style.animation=""})};
+window.__l3={LG:LG,tick:tick};
+})();
+</script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzp2rfrEnBSFbV_XFBm5Q8NHsrvjzpo2P1EwV8c38eq029lIumwv5PKO9J2TAWaA-j8Dg/exec';
+const $=id=>document.getElementById(id);
+let dev=localStorage.getItem('sp_dev');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('sp_dev',dev)}
+let tok=sessionStorage.getItem('sp_tok')||'',pend='';
+async function api(a,d){try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:a,dev:dev,tok:tok},d||{}))});return await r.json()}catch(e){return{ok:false,msg:'Network error. Please try again.'}}}
+function view(v){['vAuth','vVerify','vForgot','vDash'].forEach(x=>$(x).hidden=x!==v);$('out').hidden=v!=='vDash';scrollTo(0,0)}
+function msg(id,t,ok){const e=$(id);e.textContent=t||'';e.className='m '+(ok?'ok':'er')}
+function busy(f,on){f.querySelectorAll('button.b').forEach(b=>b.disabled=on)}
+async function run(f,mid,fn){busy(f,true);msg(mid,'Please wait…',true);try{await fn()}finally{busy(f,false)}}
+$('tI').onclick=()=>{$('fI').hidden=false;$('fR').hidden=true;$('tI').className='on';$('tR').className=''};
+$('tR').onclick=()=>{$('fI').hidden=true;$('fR').hidden=false;$('tR').className='on';$('tI').className=''};
+function rules(){const v=$('rp').value,t={8:v.length>=8,a:/[A-Za-z]/.test(v),n:/[0-9]/.test(v),s:/[^A-Za-z0-9]/.test(v)};document.querySelectorAll('#rl span').forEach(s=>s.className=t[s.dataset.r]?'y':'')}
+$('rp').oninput=rules;
+$('fR').onsubmit=e=>{e.preventDefault();run($('fR'),'mR',async()=>{const r=await api('register',{name:$('rn').value,email:$('re').value,password:$('rp').value,terms:$('rt').checked,hp:$('hp').value});
+  if(r.ok){pend=$('re').value;$('vs').textContent='Enter the 6-digit code we emailed you. Check your spam folder.';view('vVerify')}else msg('mR',r.msg)})};
+$('fV').onsubmit=e=>{e.preventDefault();run($('fV'),'mV',async()=>{const r=await api('verify_email',{email:pend,code:$('vc').value});msg('mV',r.msg,r.ok);if(r.ok)setTimeout(()=>{view('vAuth');$('tI').click()},2500)})};
+$('fI').onsubmit=e=>{e.preventDefault();run($('fI'),'mI',async()=>{const r=await api('login',{email:$('li').value,password:$('lp').value});
+  if(r.ok){tok=r.tok;sessionStorage.setItem('sp_tok',tok);$('lp').value='';load()}else if(r.needVerify){pend=$('li').value;view('vVerify')}else msg('mI',r.msg)})};
+$('fg').onclick=()=>{view('vForgot');$('fF1').hidden=false;$('fF2').hidden=true;msg('mF','')};$('bk').onclick=()=>{view('vAuth')};
+$('fF1').onsubmit=e=>{e.preventDefault();run($('fF1'),'mF',async()=>{const r=await api('reset_start',{email:$('fe').value});msg('mF',r.msg,true);$('fF1').hidden=true;$('fF2').hidden=false})};
+$('fF2').onsubmit=e=>{e.preventDefault();run($('fF2'),'mF',async()=>{const r=await api('reset_finish',{email:$('fe').value,code:$('fc').value,password:$('fp').value});msg('mF',r.msg,r.ok);if(r.ok)setTimeout(()=>view('vAuth'),2000)})};
+function signout(){tok='';sessionStorage.removeItem('sp_tok');view('vAuth')}
+$('out').onclick=signout;$('ao').onclick=async()=>{await api('logout_all');signout()};
+const usd=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+async function load(){const r=await api('me');if(!r.ok){signout();if(r.msg&&!r.expired)msg('mI',r.msg);return}
+  $('hi').textContent='Hi '+r.name.split(' ')[0];$('pc').textContent=r.rate;$('ps').textContent=r.perSale;$('hd').textContent=r.hold;$('mp').textContent=r.min;$('lk').value=r.link;
+  $('s1').textContent=r.stats.clicks;$('s2').textContent=r.stats.started;$('s3').textContent=r.stats.sales;$('e1').textContent=usd(r.sum.pending);$('e2').textContent=usd(r.sum.approved);$('e3').textContent=usd(r.sum.paid);
+  $('pn').value=r.name;$('pp').value=r.paypal||'';
+  const tb=$('tb');tb.textContent='';if(!r.rows.length){const tr=tb.insertRow(),c=tr.insertCell();c.colSpan=5;c.textContent='No successful referrals yet. Share your link to get started.'}
+  r.rows.forEach(x=>{const tr=tb.insertRow();[x.date,x.buyer,usd(x.amount)].forEach(v=>tr.insertCell().textContent=v);const s=document.createElement('span');s.className='tag '+x.status;s.textContent=x.status;tr.insertCell().appendChild(s);tr.insertCell().textContent=x.status==='pending'?x.on:''});
+  view('vDash')}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lk').value)}catch(e){$('lk').select();document.execCommand('copy')}$('cp').textContent='Copied';setTimeout(()=>$('cp').textContent='Copy',1500)};
+$('fP').onsubmit=e=>{e.preventDefault();run($('fP'),'mP',async()=>{const r=await api('profile',{name:$('pn').value,paypal:$('pp').value,password:$('pw').value});msg('mP',r.msg,r.ok);$('pw').value=''})};
+$('fC').onsubmit=e=>{e.preventDefault();run($('fC'),'mC',async()=>{const r=await api('password',{password:$('cp0').value,newPassword:$('cp1').value});if(r.ok){tok=r.tok;sessionStorage.setItem('sp_tok',tok);$('cp0').value=$('cp1').value=''}msg('mC',r.msg,r.ok)})};
+if(tok)load();
+</script></body></html>
