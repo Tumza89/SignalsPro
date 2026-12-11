@@ -18,6 +18,7 @@ p.s{color:var(--m);margin:0 0 22px;font-size:15px}
 .tabs{display:flex;gap:8px;margin:0 0 20px}.tabs button,.link{background:none;border:0;color:var(--m);font:700 14px var(--f);cursor:pointer;padding:8px 0;margin-right:14px;text-transform:uppercase}
 .tabs button.on{color:#fff;border-bottom:2px solid var(--c)}.link{text-transform:none;font-weight:600;color:var(--c);padding:0;margin:0}
 label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;margin:0 0 6px}
+select{width:100%;background:#000;border:1px solid #3a3a42;border-radius:14px;padding:15px 16px;color:#fff;font:600 16px var(--f);margin-bottom:14px}
 input[type=text],input[type=email],input[type=password]{width:100%;background:#000;border:1px solid #3a3a42;border-radius:14px;padding:15px 16px;color:#fff;font:600 16px var(--f);margin-bottom:14px}
 input:focus{outline:none;border-color:var(--c)}
 .b{width:100%;background:#fff;color:#000;border:0;border-radius:16px;padding:17px;font:800 15px var(--f);text-transform:uppercase;cursor:pointer}
@@ -32,7 +33,7 @@ a{color:var(--c)}
 .card{border:1px solid #133b4b;border-radius:20px;padding:18px;background:#050f14;margin:14px 0}
 .lk{display:flex;gap:8px}.lk input{margin:0;font-size:14px}.lk .b{width:auto;padding:0 20px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 8px;border-bottom:1px solid var(--l);text-align:left;white-space:nowrap}th{color:var(--m);font-size:11px;text-transform:uppercase}
-.tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#1c1c20}.tag.approved{background:#0e3a2a;color:#4df2ad}.tag.paid{background:#fff;color:#000}.tag.reversed{background:#3a1018;color:#ff7690}
+.tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#1c1c20}.tag.approved{background:#0e3a2a;color:#4df2ad}.tag.paid{background:#fff;color:#000}.tag.rejected,.tag.reversed{background:#3a1018;color:#ff7690}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
 .l3d{--accent:var(--cyan);--buy:var(--up);--sell:var(--dn);--glow:rgba(59,140,255,.42);position:relative;display:block;width:var(--s,44px);height:var(--s,44px);flex:none;perspective:calc(var(--s,44px)*6);touch-action:none;cursor:grab;color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .l3d:active{cursor:grabbing}
@@ -72,7 +73,7 @@ a{color:var(--c)}
     <label for="re">Email</label><input id="re" type="email" autocomplete="email" required>
     <label for="rp">Password</label><input id="rp" type="password" autocomplete="new-password" required>
     <div class="rule" id="rl"><span data-r="8">8+ characters</span><span data-r="a">a letter</span><span data-r="n">a number</span><span data-r="s">a special character</span></div>
-    <label class="chk"><input type="checkbox" id="rt"><span>I agree to the <a href="./affiliate-terms.html" target="_blank" rel="noopener">affiliate terms</a>. I will not promise profits or guaranteed returns.</span></label>
+    <label class="chk"><input type="checkbox" id="rt"><span>I agree to the <a href="./affiliate-terms.html" target="_blank" rel="noopener">affiliate terms</a>.</span></label>
     <button class="b">Create account</button><p class="m" id="mR"></p></form>
 </main>
 
@@ -85,15 +86,22 @@ a{color:var(--c)}
   <p class="m" id="mF"></p><button class="link" id="bk">Back to sign in</button></main>
 
 <main class="w wide" id="vDash" hidden>
-  <h1 id="hi">Welcome</h1><p class="s">You earn <b id="pc"></b>% ($<span id="ps"></span>) per successful referral. Commissions become payable <span id="hd"></span> days after the referral is confirmed; payouts start from $<span id="mp"></span>.</p>
+  <h1 id="hi">Welcome</h1><p class="s">You earn <b id="pc"></b>% ($<span id="ps"></span>) per successful referral. Commissions become payable <span id="hd"></span> days after the referral is confirmed; payouts are by bank transfer, from $<span id="mp"></span>.</p>
   <div class="card"><label>Your personal link</label><div class="lk"><input id="lk" type="text" readonly><button class="b" id="cp">Copy</button></div></div>
   <div class="tiles"><div class="t"><small>Link clicks</small><b id="s1">0</b></div><div class="t"><small>Checkouts started</small><b id="s2">0</b></div><div class="t"><small>Successful referrals</small><b id="s3">0</b></div>
     <div class="t"><small>Pending</small><b id="e1">$0</b></div><div class="t"><small>Payable</small><b id="e2">$0</b></div><div class="t"><small>Paid</small><b id="e3">$0</b></div></div>
   <h2>Your successful referrals</h2><div class="tw"><table><thead><tr><th>Date</th><th>Buyer</th><th>Commission</th><th>Status</th><th>Payable on</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <h2>Payout details</h2><form class="card" id="fP"><label for="pn">Name</label><input id="pn" type="text" required><label for="pp">PayPal email for payouts</label><input id="pp" type="email">
-    <label for="pw">Password (needed only to change the payout email)</label><input id="pw" type="password" autocomplete="current-password"><button class="b">Save</button><p class="m" id="mP"></p></form>
+  <h2>Request a payout</h2><form class="card" id="fO"><p class="s" style="margin:0 0 14px">Payable now: <b id="pb">$0</b>. Minimum payout $<span id="mp2"></span>. We pay by bank transfer to the account you enter below.</p>
+    <label for="oh">Account holder name</label><input id="oh" type="text" autocomplete="off" required>
+    <label for="ob">Bank</label><input id="ob" type="text" autocomplete="off" required>
+    <label for="oa">Account number</label><input id="oa" type="text" inputmode="numeric" autocomplete="off" required>
+    <label for="oc">Branch code (optional)</label><input id="oc" type="text" inputmode="numeric" autocomplete="off">
+    <label for="ot">Account type</label><select id="ot"><option>Cheque</option><option>Savings</option><option>Transmission</option></select>
+    <label for="ow">Your password (to confirm)</label><input id="ow" type="password" autocomplete="current-password" required>
+    <button class="b">Request payout</button><p class="m" id="mO"></p></form>
+  <h2>Payout history</h2><div class="tw"><table><thead><tr><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody id="ph"></tbody></table></div>
   <h2>Change password</h2><form class="card" id="fC"><label for="cp0">Current password</label><input id="cp0" type="password" autocomplete="current-password" required><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password" required><button class="b o">Change password</button><p class="m" id="mC"></p></form>
-  <button class="link" id="ao">Sign out of all devices</button><p class="s" style="margin-top:28px;font-size:12px">Questions? WhatsApp support: <a href="https://wa.me/27847913605">+27 84 791 3605</a>. Never promise profits or guaranteed results when you share your link.</p>
+  <button class="link" id="ao">Sign out of all devices</button><p class="s" style="margin-top:28px;font-size:12px">Questions? WhatsApp support: <a href="https://wa.me/27847913605">+27 84 791 3605</a>.</p>
 </main>
 
 <script>
@@ -163,12 +171,14 @@ const usd=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
 async function load(){const r=await api('me');if(!r.ok){signout();if(r.msg&&!r.expired)msg('mI',r.msg);return}
   $('hi').textContent='Hi '+r.name.split(' ')[0];$('pc').textContent=r.rate;$('ps').textContent=r.perSale;$('hd').textContent=r.hold;$('mp').textContent=r.min;$('lk').value=r.link;
   $('s1').textContent=r.stats.clicks;$('s2').textContent=r.stats.started;$('s3').textContent=r.stats.sales;$('e1').textContent=usd(r.sum.pending);$('e2').textContent=usd(r.sum.approved);$('e3').textContent=usd(r.sum.paid);
-  $('pn').value=r.name;$('pp').value=r.paypal||'';
+  $('pb').textContent=usd(r.sum.approved);$('mp2').textContent=r.min;
+  const ph=$('ph');ph.textContent='';if(!r.payouts.length){const tr=ph.insertRow(),c=tr.insertCell();c.colSpan=3;c.textContent='No payout requests yet.'}
+  r.payouts.forEach(x=>{const tr=ph.insertRow();tr.insertCell().textContent=x.date;tr.insertCell().textContent=usd(x.amount);const s=document.createElement('span');s.className='tag '+x.status;s.textContent=x.status;tr.insertCell().appendChild(s)});
   const tb=$('tb');tb.textContent='';if(!r.rows.length){const tr=tb.insertRow(),c=tr.insertCell();c.colSpan=5;c.textContent='No successful referrals yet. Share your link to get started.'}
   r.rows.forEach(x=>{const tr=tb.insertRow();[x.date,x.buyer,usd(x.amount)].forEach(v=>tr.insertCell().textContent=v);const s=document.createElement('span');s.className='tag '+x.status;s.textContent=x.status;tr.insertCell().appendChild(s);tr.insertCell().textContent=x.status==='pending'?x.on:''});
   view('vDash')}
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lk').value)}catch(e){$('lk').select();document.execCommand('copy')}$('cp').textContent='Copied';setTimeout(()=>$('cp').textContent='Copy',1500)};
-$('fP').onsubmit=e=>{e.preventDefault();run($('fP'),'mP',async()=>{const r=await api('profile',{name:$('pn').value,paypal:$('pp').value,password:$('pw').value});msg('mP',r.msg,r.ok);$('pw').value=''})};
+$('fO').onsubmit=e=>{e.preventDefault();run($('fO'),'mO',async()=>{const r=await api('request_payout',{holder:$('oh').value,bank:$('ob').value,account:$('oa').value,branch:$('oc').value,type:$('ot').value,password:$('ow').value});msg('mO',r.msg,r.ok);$('ow').value='';if(r.ok){$('oa').value='';load()}})};
 $('fC').onsubmit=e=>{e.preventDefault();run($('fC'),'mC',async()=>{const r=await api('password',{password:$('cp0').value,newPassword:$('cp1').value});if(r.ok){tok=r.tok;sessionStorage.setItem('sp_tok',tok);$('cp0').value=$('cp1').value=''}msg('mC',r.msg,r.ok)})};
 if(tok)load();
 </script></body></html>
