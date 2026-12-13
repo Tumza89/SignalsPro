@@ -147,6 +147,18 @@ footer{border-top:1px solid var(--line);padding:44px 0 120px;color:#85858f;font-
 .l3d.shat .l3disc,.l3d.shat .l3y,.l3d.shat .l3g{animation:l3out 1.2s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--dl,0s)*.08)}
 @keyframes l3out{0%{opacity:1;transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0))) rotate(0deg) scale(1)}100%{opacity:0;transform:translate3d(calc(var(--s,44px)*var(--fx,0)*1.5),calc(var(--s,44px)*var(--fy,0)*1.5 + var(--s,44px)*.4),calc(var(--s,44px)*(var(--z,0) + 2))) rotate(calc(var(--fr,0deg)*1.6)) scale(.35)}}
 </style>
+<style id="festive-css">
+/* festive season (auto: 1 Dec to 6 Jan, or ?festive=1 to preview, ?festive=0 to hide) */
+.fest-garland{position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;overflow:hidden;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14'%3E%3Cpath d='M0 1Q28 15 56 1' fill='none' stroke='%232d6a3a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0}
+.fest-garland i{position:absolute;top:8px;width:8px;height:12px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--bc);box-shadow:0 0 10px 2px var(--bc);animation:festtw 1.8s ease-in-out infinite}
+@keyframes festtw{50%{opacity:.35;box-shadow:0 0 3px 0 var(--bc)}}
+.fest-pill{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,200,107,.55);color:#ffc86b;background:rgba(255,200,107,.07);border-radius:30px;padding:8px 18px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:30px 0 20px}
+.fest-pill b{font-size:14px;animation:festtw 2.4s ease-in-out infinite}
+.fest-hatw{position:relative;display:inline-block;flex:none;line-height:0}
+.fest-hat{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.fest-foot{margin:14px 0 0;color:#ffc86b;font-size:13px}
+@media(prefers-reduced-motion:reduce){.fest-garland i,.fest-pill b{animation:none!important}}
+</style>
 </head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol></svg>
@@ -397,6 +409,45 @@ function frame(t){requestAnimationFrame(frame);if(!vis)return;var dt=Math.min((t
  cam.position.set(my*0,6.2-my*2,cam.userData.z||17);cam.lookAt(0,3.8,0);
  R.render(S,cam)}
 requestAnimationFrame(frame);
+})();
+</script>
+<script id="festive">
+(function(){
+ var q=new URLSearchParams(location.search).get("festive"),d=new Date(),on=(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);
+ if(q==="1")on=true;if(q==="0")on=false;if(!on)return;
+ var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f()}
+ ready(function(){
+  /* garland under the header */
+  var h=document.querySelector("header");
+  if(h){if(getComputedStyle(h).position==="static")h.style.position="relative";
+   var g=document.createElement("div");g.className="fest-garland";g.setAttribute("aria-hidden","true");h.insertBefore(g,h.firstChild);
+   var cols=["#ff4d5e","#ffc86b","#4df2ad","#45dcf7"];
+   (function build(){g.textContent="";var n=Math.ceil(innerWidth/56)+1;for(var i=0;i<n;i++){var b=document.createElement("i");b.style.left=(i*56+24)+"px";b.style.setProperty("--bc",cols[i%4]);b.style.animationDelay=(i*0.23)+"s";g.appendChild(b)}})();
+   var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){g.textContent="";var n=Math.ceil(innerWidth/56)+1;for(var i=0;i<n;i++){var b=document.createElement("i");b.style.left=(i*56+24)+"px";b.style.setProperty("--bc",cols[i%4]);b.style.animationDelay=(i*0.23)+"s";g.appendChild(b)}},200)})}
+  /* greeting pill */
+  var ft=document.querySelector("footer .wrap");if(ft){var f=document.createElement("p");f.className="fest-foot";f.textContent="Wishing you a safe and joyful festive season.";ft.insertBefore(f,ft.firstChild)}
+  /* santa hats on the logo */
+  window.addEventListener("load",function(){
+   document.querySelectorAll("[data-l3d]").forEach(function(el){
+    var s=el.offsetWidth||40,w=document.createElement("span");w.className="fest-hatw";
+    el.parentNode.insertBefore(w,el);w.appendChild(el);
+    var hw=Math.round(s*.62),hh=Math.round(hw*.9);
+    var hat=document.createElement("span");hat.className="fest-hat";
+    hat.style.cssText="width:"+hw+"px;height:"+hh+"px;left:"+Math.round(s*.1)+"px;top:"+(-Math.round(s*.2))+"px;transform:rotate(-16deg)";
+    hat.innerHTML='<svg viewBox="0 0 60 54" width="100%" height="100%"><path d="M6 38C8 16 22 4 40 6c4 12 8 20 16 28-8 4-30 8-50 4z" fill="#e5252d"/><path d="M40 6c4 12 8 20 16 28" fill="none" stroke="#b3141c" stroke-width="2"/><rect x="2" y="34" width="56" height="13" rx="6.5" fill="#fff"/><circle cx="44" cy="6" r="6" fill="#fff"/></svg>';
+    w.appendChild(hat)})});
+  /* snow */
+  if(rm)return;
+  var c=document.createElement("canvas");c.setAttribute("aria-hidden","true");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5";document.body.appendChild(c);
+  var x=c.getContext("2d"),W,H,dpr=Math.min(devicePixelRatio||1,2),fl=[],N=innerWidth<600?45:90;
+  function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}size();addEventListener("resize",size);
+  var sc=["255,255,255","255,255,255","200,240,255","255,214,140"];
+  for(var i=0;i<N;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,v:.35+Math.random()*1.0,p:Math.random()*6.3,o:.35+Math.random()*.55,c:sc[i%4]});
+  var t=0;(function f(){requestAnimationFrame(f);if(document.hidden)return;t+=.012;x.clearRect(0,0,W,H);
+   for(var i=0;i<fl.length;i++){var s=fl[i];s.y+=s.v;s.x+=Math.sin(t+s.p)*.35;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}
+    x.beginPath();x.fillStyle="rgba("+s.c+","+s.o+")";x.arc(s.x,s.y,s.r,0,6.283);x.fill()}})();
+ });
 })();
 </script>
 </body>
