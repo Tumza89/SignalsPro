@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="SignalsPro affiliate programme terms and conditions.">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+<title>Affiliate Terms | SignalsPro</title>
+<style>
+:root{color-scheme:dark;--c:#45dcf7;--l:#1c1c20;--m:#b4b9c6;--f:Montserrat,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:var(--f);line-height:1.7;-webkit-font-smoothing:antialiased}
+.w{width:min(760px,calc(100% - 40px));margin:auto}
+header{border-bottom:1px solid var(--l);padding:max(14px,env(safe-area-inset-top)) 0 14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;text-decoration:none}
+.brand svg{width:36px;height:36px}
+.back{color:var(--c);font-weight:700;font-size:14px;text-decoration:none}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.02;margin:40px 0 8px;text-transform:uppercase;font-weight:900;letter-spacing:-.03em}
+.upd{color:var(--m);font-size:13px;margin:0 0 26px}
+.sum{border:1px solid #133b4b;background:#050f14;border-radius:20px;padding:20px 22px;margin:0 0 10px}
+.sum b{display:block;text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--c);margin-bottom:8px}
+.sum ul{margin:0;padding-left:18px;color:#e6e9f0;font-size:15px}.sum li{margin:4px 0}
+h2{font-size:18px;margin:38px 0 8px;font-weight:800;letter-spacing:-.01em}
+h2 span{color:var(--c);margin-right:8px}
+p,li{color:var(--m);font-size:15.5px}p{margin:0 0 12px}
+ul.d{margin:0 0 12px;padding-left:20px}ul.d li{margin:6px 0}
+a{color:var(--c)}
+footer{border-top:1px solid var(--l);margin-top:50px;padding:26px 0 60px;color:#8d93a1;font-size:13px}
+.cta{display:inline-block;margin:26px 0 0;background:#fff;color:#000;border-radius:16px;padding:15px 28px;font-weight:800;text-transform:uppercase;font-size:14px;text-decoration:none}
+</style></head><body>
+<header><div class="w bar"><a class="brand" href="./"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54" stroke="#45dcf7" stroke-width="2.5" stroke-dasharray="3 7" opacity=".8"/><circle cx="60" cy="60" r="42" stroke="#45dcf7" stroke-width="3" opacity=".5"/><path d="M42 40v40M60 30v52M78 44v34" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><rect x="37" y="52" width="10" height="20" rx="2" fill="#ff7690"/><rect x="55" y="40" width="10" height="28" rx="2" fill="#4df2ad"/><rect x="73" y="50" width="10" height="18" rx="2" fill="#4df2ad"/><path d="M30 86L52 70l14 6 24-28" stroke="#45dcf7" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SignalsPro</a><a class="back" href="./affiliate.html">&larr; Back to affiliates</a></div></header>
+
+<main class="w">
+<h1>Affiliate Terms</h1>
+<p class="upd">Last updated: 14 December 2026</p>
+
+<div class="sum"><b>In short</b><ul>
+<li>You earn 25% of the purchase price on every successful referral.</li>
+<li>A referral is successful when the customer you referred has paid and we have verified the payment.</li>
+<li>Commissions are held for 14 days, then become payable and can be requested as a bank transfer.</li>
+<li>Be honest in how you promote SignalsPro. Self-referrals and misleading promotion are not allowed.</li>
+</ul></div>
+
+<h2><span>1.</span>About these terms</h2>
+<p>These terms govern your participation in the SignalsPro affiliate programme ("the Programme"), operated by SignalsPro ("we", "us"). By registering and ticking the box on the registration form you agree to them. If you do not agree, please do not register.</p>
+
+<h2><span>2.</span>Eligibility and your account</h2>
+<ul class="d"><li>You must be 18 or older and able to enter into a binding agreement.</li>
+<li>You must give accurate details, including your real name, and keep them up to date.</li>
+<li>Each person may hold one affiliate account only.</li>
+<li>We may accept or decline any application at our discretion, and we may ask you to verify your identity.</li>
+<li>You are responsible for keeping your password private and for all activity on your account. Tell us at once if you think someone else has access.</li></ul>
+
+<h2><span>3.</span>Your referral link</h2>
+<p>When you are approved you receive a personal link. When someone opens your link and later buys SignalsPro, the purchase is credited to you if their email address was recorded at checkout, the link was opened within the last 45 days, and no other affiliate link was opened after yours. We decide how referrals are credited, and our records are final unless there is clear evidence of an error.</p>
+
+<h2><span>4.</span>What is a successful referral</h2>
+<p>A referral is successful when all of the following are true:</p>
+<ul class="d"><li>the customer is new and bought SignalsPro through your link;</li>
+<li>we have received and verified their payment;</li>
+<li>the purchase is not refunded, reversed, disputed or charged back; and</li>
+<li>it is not a self-referral, and does not involve you, your household, your business or any account you control.</li></ul>
+
+<h2><span>5.</span>Commission</h2>
+<p>You earn 25% of the SignalsPro purchase price on each successful referral. This is a once-off commission per referred customer. It is not recurring, and no commission is earned on renewals, upgrades, free access or anything we give away. Amounts are calculated in US dollars. We do not guarantee that you will earn any commission or any level of income.</p>
+
+<h2><span>6.</span>Holding period and approval</h2>
+<p>A new commission starts as pending. After 14 days, if the purchase has not been refunded or reversed, it becomes payable. We may extend the holding period where we are investigating suspected abuse or a dispute.</p>
+
+<h2><span>7.</span>Payouts</h2>
+<ul class="d"><li>You can request a payout from your dashboard once your payable balance reaches the minimum payout amount shown there (currently $20).</li>
+<li>Payouts are made by bank transfer to the account you submit with your request. You are responsible for entering correct details, and we are not liable for payments sent to the details you provided. The account should be in your own name.</li>
+<li>We may ask for extra verification before paying, and may delay a payout while we do so.</li>
+<li>Bank, currency conversion and transfer fees may be deducted from the amount paid.</li>
+<li>You are responsible for any tax that applies to your earnings.</li></ul>
+
+<h2><span>8.</span>Refunds, reversals and corrections</h2>
+<p>If a customer is refunded or a payment is reversed or charged back, the commission for that customer is cancelled. If it has already been paid, we may deduct it from your future commissions or ask you to repay it. We may also correct any commission paid or recorded in error.</p>
+
+<h2><span>9.</span>How you may promote SignalsPro</h2>
+<p>You must promote SignalsPro honestly and lawfully. You must not:</p>
+<ul class="d"><li>make false, misleading or exaggerated claims about SignalsPro, including claims of guaranteed profits, guaranteed returns or risk-free trading;</li>
+<li>give financial advice or present yourself as speaking for us;</li>
+<li>send spam, buy email lists, or message people who have not agreed to hear from you;</li>
+<li>use fake accounts, bots, incentives that mislead, or any attempt to manipulate clicks or referrals;</li>
+<li>impersonate SignalsPro, copy our website, or use our name or logo in a way that suggests you are us;</li>
+<li>bid on our brand name in paid search or register similar domain names or social media handles; or</li>
+<li>break any law or regulation that applies to your promotion, including advertising, consumer protection, privacy and financial services rules.</li></ul>
+<p>Where required, make it clear that you may earn a commission when someone buys through your link.</p>
+
+<h2><span>10.</span>Risk notice</h2>
+<p>SignalsPro is an analysis tool. It is not a broker or a financial adviser, and it does not guarantee results. Trading forex and CFDs is leveraged and carries a high risk of loss and may not suit everyone. Anything you say about SignalsPro must be consistent with this notice. You are an independent affiliate, not our employee, agent or partner.</p>
+
+<h2><span>11.</span>Suspension and ending the Programme</h2>
+<p>We may suspend or close your account, withhold commissions and cancel unpaid commissions if you break these terms, we suspect fraud or abuse, or we end the Programme. You may close your account at any time by contacting support; commissions that are already payable will still be paid. We may change or end the Programme at any time.</p>
+
+<h2><span>12.</span>Your personal information (POPIA)</h2>
+<p>We collect your name, email address, account activity, referral and commission records and, when you request a payout, your bank details. We use them to run the Programme, pay you, prevent fraud and contact you about your account. We use trusted service providers, such as Google for hosting our systems and Brevo for sending email, who handle your information only on our behalf. We keep your information for as long as needed for these purposes and to meet legal and accounting duties. You may ask to see, correct or delete your information, subject to those duties, by contacting us below. Referred customers' email addresses are shown to you only in masked form.</p>
+
+<h2><span>13.</span>Liability</h2>
+<p>The Programme is provided as is. To the extent the law allows, we are not liable for lost earnings, downtime, interruptions or any indirect loss arising from the Programme. Nothing in these terms limits any right you have under law that cannot be excluded.</p>
+
+<h2><span>14.</span>Changes to these terms</h2>
+<p>We may update these terms from time to time. The date at the top shows when they last changed. If you keep using the Programme after an update, you accept the updated terms.</p>
+
+<h2><span>15.</span>Governing law and contact</h2>
+<p>These terms are governed by the laws of the Republic of South Africa. For questions, to request a change or deletion of your information, or to close your account, message us on WhatsApp at <a href="https://wa.me/27847913605">+27 84 791 3605</a> or email <a href="mailto:signalspro.co.za@gmail.com">signalspro.co.za@gmail.com</a>.</p>
+
+<a class="cta" href="./affiliate.html">Back to registration</a>
+</main>
+<footer><div class="w">&copy; SignalsPro. All rights reserved.</div></footer>
+</body></html>
