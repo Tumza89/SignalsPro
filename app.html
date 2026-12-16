@@ -421,7 +421,7 @@ html[data-lay=dock] .mk,html[data-lay=dock] .mk button{border-radius:8px}html[da
 #cnxMsg{font-size:14px;font-weight:600;color:var(--t2);min-height:20px}
 #cnxBar{height:3px;margin-top:12px;border-radius:3px;background:rgba(var(--w),.1);overflow:hidden}
 #cnxBar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-#welcome.on #cnxBar i{animation:cnxFill 3.2s cubic-bezier(.4,.1,.3,1) forwards}
+#welcome.on #cnxBar i{animation:cnxFill 5.4s cubic-bezier(.4,.1,.3,1) forwards}
 @keyframes cnxFill{35%{transform:scaleX(.45)}65%{transform:scaleX(.68)}100%{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#welcome.on #asm .draw,#welcome.on #asm .bar,#welcome.on #asm .fade,#welcome.on #asm::before{animation-duration:.01s;animation-delay:0s}}
 /* ===== themes: layout + animation per theme (set by data-lay and data-an on <html>) ===== */
@@ -711,8 +711,8 @@ const save=()=>{try{localStorage.setItem('sp_cfg',JSON.stringify(S))}catch(e){}}
 let welcomeShown=false,cnxT=[];
 function showWelcome(){if(welcomeShown)return;welcomeShown=true;const w=$('welcome'),say=t=>$('cnxMsg').textContent=t;
  cnxT.forEach(clearTimeout);w.classList.remove('out');w.classList.add('on');say('Connecting to live markets…');
- cnxT=[setTimeout(()=>say('Syncing price feeds…'),1200),setTimeout(()=>say('Loading your signals…'),2200),
-  setTimeout(()=>w.classList.add('out'),3300),setTimeout(()=>w.classList.remove('on','out'),3700)]}
+ cnxT=[setTimeout(()=>say('Syncing price feeds…'),2000),setTimeout(()=>say('Loading your signals…'),3800),
+  setTimeout(()=>w.classList.add('out'),5500),setTimeout(()=>w.classList.remove('on','out'),5900)]}
 // access (email + one device, checked by your Google Apps Script)
 const API='https://script.google.com/macros/s/AKfycbyDyxcR4yLLxJ2DtJrAcXmgxUuwKp1g7pOEwNU75eoqhk2BE7bgh-1HE-PP4-7yfgp2/exec',GATED=API.startsWith('https');
 let DEV=localStorage.getItem('sp_dev');if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random());try{localStorage.setItem('sp_dev',DEV)}catch(e){}}
