@@ -417,12 +417,10 @@ html[data-lay=dock] .mk,html[data-lay=dock] .mk button{border-radius:8px}html[da
 @keyframes asmDraw{to{stroke-dashoffset:0}}
 @keyframes asmGrow{to{transform:scaleY(1)}}
 @keyframes asmFade{to{opacity:1}}
-#cnx{margin-top:28px;width:min(240px,80vw)}
+#cnx{position:absolute;left:16px;right:16px;bottom:calc(44px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:10px}
 #cnxMsg{font-size:14px;font-weight:600;color:var(--t2);min-height:20px}
-#cnxBar{height:3px;margin-top:12px;border-radius:3px;background:rgba(var(--w),.1);overflow:hidden}
-#cnxBar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-#welcome.on #cnxBar i{animation:cnxFill 5.4s cubic-bezier(.4,.1,.3,1) forwards}
-@keyframes cnxFill{35%{transform:scaleX(.45)}65%{transform:scaleX(.68)}100%{transform:scaleX(1)}}
+#cnx i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(var(--w),.15);border-top-color:var(--accent);animation:cnxSpin .8s linear infinite}
+@keyframes cnxSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#welcome.on #asm .draw,#welcome.on #asm .bar,#welcome.on #asm .fade,#welcome.on #asm::before{animation-duration:.01s;animation-delay:0s}}
 /* ===== themes: layout + animation per theme (set by data-lay and data-an on <html>) ===== */
 nav,header,.card,.fcard,.btn,.tile,.chip,.tfs button{transition-property:border-radius,padding,margin,box-shadow,background,border-color,transform,color;transition-duration:.4s}
@@ -548,7 +546,7 @@ body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!
 <path class="draw" style="--d:.6s;--dl:.8s" pathLength="1" d="M30 86L52 70l14 6 24-28" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></div>
 <div class="wm">Signals<span>Pro</span></div>
-<div id="cnx"><div id="cnxMsg" role="status"></div><div id="cnxBar"><i></i></div></div></div>
+<div id="cnx"><div id="cnxMsg" role="status"></div><i aria-hidden="true"></i></div></div>
 
 <header><div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbadge" id="menuDot"></i></button><div class="brand"><div class="l3d" data-l3d style="--s:46px"></div>SignalsPro</div></div><div style="display:flex;align-items:center;gap:10px"><div class="pill" id="pill">Stopped</div><button id="modeBtn" type="button" aria-label="Switch light or dark mode"></button></div><div class="sess" id="sess"><i></i><span id="sessTx">…</span><b>›</b></div></header><div id="sessPanel"></div>
 <div id="newsBar" style="display:none"></div>
