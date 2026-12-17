@@ -2268,13 +2268,47 @@ const L3D='<div class="st"><i class="disc"></i>'+
  '<div class="ly ly3"><svg viewBox="0 0 120 120"><rect class="s" x="37" y="52" width="10" height="20" rx="2"/><rect class="b" x="55" y="40" width="10" height="28" rx="2"/><rect class="b" x="73" y="50" width="10" height="18" rx="2"/></svg></div>'+
  '<div class="ly ly4"><svg viewBox="0 0 120 120"><path class="a" d="M30 86L52 70l14 6 24-28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><i class="gl"></i></div>';
 const LG=[];let LGraf=0;
+/* touch a logo: it comes apart into plates, then suits back up from the bottom */
+function nanoScatter(el){if(el.dataset.busy)return;const r=el.getBoundingClientRect(),o3=LG.find(o=>o.el===el);if(!r.width)return;el.dataset.busy=1;
+ if(o3){o3.rx=o3.ry=o3.vx=o3.vy=0;o3.hx=o3.hy=null;o3.idle=Date.now();el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}
+ const css=getComputedStyle(el),v=(n,d)=>css.getPropertyValue(n).trim()||d,acc=v('--accent','#3b82f6'),buy=v('--buy','#00ff55'),sell=v('--sell','#ff3b30'),txt=v('--text','#fff');
+ const S=480,o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d',{willReadFrequently:true});g.lineCap=g.lineJoin='round';
+ /* same layers and depth as the real logo, so the two line up */
+ const layer=(z,fn)=>{g.save();const k=6/(6-z)*4;g.translate(S/2,S/2);g.scale(k,k);g.translate(-60,-60);fn();g.restore()};
+ const line=(d,c,w,al,dash)=>{g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke(new Path2D(d));g.globalAlpha=1},ring=n=>`M${60+n} 60a${n} ${n} 0 1 1 ${-2*n} 0a${n} ${n} 0 1 1 ${2*n} 0`;
+ layer(-.14,()=>{line(ring(54),acc,1.5,.7,[3,7]);line(ring(42),acc,2,.35)});
+ layer(-.03,()=>line('M42 40v40M60 30v52M78 44v34',txt,2,.55));
+ layer(.07,()=>[[37,52,20,sell],[55,40,28,buy],[73,50,18,buy]].forEach(([x,y,h,c])=>{g.fillStyle=c;g.fillRect(x,y,10,h)}));
+ layer(.16,()=>line('M30 86L52 70l14 6 24-28',acc,3,1));
+ const d=g.getImageData(0,0,S,S).data,N=16,T=S/N,P=[],R=Math.random;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let full=false;
+  for(let y=j*T;y<(j+1)*T&&!full;y+=3)for(let x=i*T;x<(i+1)*T;x+=3)if(d[(y*S+x)*4+3]>40){full=true;break}
+  if(!full)continue;const a=Math.atan2(j+.5-N/2,i+.5-N/2)+(R()-.5)*.5,m=.45+R()*.45;
+  P.push({i,j,dx:Math.cos(a)*m,dy:Math.sin(a)*m,spin:(R()-.5)*2.4,d:(1-j/(N-1))*.9+R()*.08})}
+ const cv=document.createElement('canvas'),c=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
+ cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10000';
+ document.body.appendChild(cv);el.style.transition='none';el.style.opacity=0;
+ const W=r.width,left=r.left,top=r.top+(r.height-W)/2,w=W/N,t0=performance.now(),cl=t=>t<0?0:t>1?1:t,ease=t=>t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;
+ let fading=false;
+ requestAnimationFrame(function f(now){const t=(now-t0)/1000*.68;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,innerWidth,innerHeight);
+  if(t<2.8)for(const p of P){const u=ease(cl((t-p.d*.3)/.6))*(1-ease(cl((t-1.3-p.d)/.55))),k=1+u*.3;
+    c.save();c.translate(left+(p.i+.5)*w+p.dx*W*u,top+(p.j+.5)*w+p.dy*W*u);c.rotate(p.spin*u);c.scale(k,k);
+    c.drawImage(o,p.i*T,p.j*T,T,T,-w/2,-w/2,w+.4,w+.4);
+    const lock=(t-1.85-p.d)/.3,glow=u>.01?.55:lock>0&&lock<1?1-lock:0;
+    if(glow){c.globalAlpha=glow;c.strokeStyle=acc;c.lineWidth=1;c.strokeRect(-w/2,-w/2,w,w)}
+    c.restore()}
+  else c.drawImage(o,left,top,W,W);
+  if(t>=2.85&&!fading){fading=true;el.style.transition=cv.style.transition='opacity .7s';el.style.opacity=1;cv.style.opacity=0}
+  if(t<3.4)requestAnimationFrame(f);else{cv.remove();el.style.opacity=el.style.transition='';if(o3)o3.idle=Date.now();delete el.dataset.busy}})}
+document.addEventListener('click',e=>{const a=e.target.closest('#asm');if(a)nanoScatter(a)});
 function mk3d(el){
  el.innerHTML=L3D;const o={el,rx:0,ry:0,vx:0,vy:0,hx:null,hy:null,drag:false,t0:0,lx:0,ly:0,mv:0,idle:0};LG.push(o);
  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}o.drag=true;o.lx=e.clientX;o.ly=e.clientY;o.mv=0;o.t0=Date.now();o.vx=o.vy=0;o.hx=o.hy=null});
  el.addEventListener('pointermove',e=>{
   if(o.drag){const dx=e.clientX-o.lx,dy=e.clientY-o.ly;o.lx=e.clientX;o.ly=e.clientY;o.mv+=Math.abs(dx)+Math.abs(dy);o.ry+=dx*1.1;o.rx=Math.max(-70,Math.min(70,o.rx-dy*1.1));o.vy=dx*1.1;o.vx=-dy*1.1;o.idle=Date.now()}
   else if(e.pointerType==='mouse'){const r=el.getBoundingClientRect();o.hy=((e.clientX-r.left)/r.width-.5)*50;o.hx=-((e.clientY-r.top)/r.height-.5)*50}});
- const end=()=>{if(!o.drag)return;o.drag=false;o.idle=Date.now();if(o.mv<6&&Date.now()-o.t0<350)o.vy=30};
+ const end=e=>{if(!o.drag)return;o.drag=false;o.idle=Date.now();if(e.type==='pointerup'&&o.mv<6&&Date.now()-o.t0<350)nanoScatter(el)};
  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,end));
  el.addEventListener('pointerleave',()=>{o.hx=o.hy=null});
  el.addEventListener('contextmenu',e=>e.preventDefault());
