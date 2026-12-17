@@ -404,7 +404,7 @@ html[data-lay=dock] .mk,html[data-lay=dock] .mk button{border-radius:8px}html[da
 
 /* ===== welcome: the logo draws itself like a live chart, then the app connects ===== */
 #welcome{transition:opacity .35s ease}#welcome.out{opacity:0;pointer-events:none}
-#welcome{background:#000;--text:#fff;--t2:#a1a1aa;--w:255,255,255}
+#welcome{background:var(--bgA)}
 #asm{position:relative;width:180px;height:180px;margin-bottom:14px}
 #asm canvas{position:absolute;left:50%;top:50%;width:360px;height:360px;transform:translate(-50%,-50%);pointer-events:none}
 #cnx{position:absolute;left:16px;right:16px;bottom:calc(44px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:10px}
@@ -714,12 +714,12 @@ function nanoLogo(){cancelAnimationFrame(nanoRaf);
     bx=p.x*f+p.sx*u,by=p.y*f+p.sy*u,bz=p.z*f+p.sz*u,
     ax=bx*c-bz*n,az=bx*n+bz*c,X=ax*cs-az*sn,Z=ax*sn+az*cs,
     k=420/(420+Z),size=(2.1+u*.8)*k,spark=u>.04&&u<.3;
-   x.globalAlpha=(.55+.45*f)*(1-out*.4)*clamp(k)*(1-solid);x.fillStyle=spark?'#bfe4ff':p.c;
+   x.globalAlpha=(.55+.45*f)*(1-out*.4)*clamp(k)*(1-solid);x.fillStyle=spark?acc:p.c;
    x.fillRect(180+X*k-size/2,180+by*k-size/2,size,size)}
   if(solid){const W=180*cs,L=180-W/2;
    for(let z=12;z>=0;z-=2){x.globalAlpha=solid*(z?.16:1);x.drawImage(o,L+z*sn,90+z*.25,W,180)}
    const scan=(t-1.5)/.7;
-   if(scan>0&&scan<1){const y=90+180*scan;x.globalAlpha=solid*Math.sin(scan*3.14);x.fillStyle='#bfe4ff';x.shadowColor=acc;x.shadowBlur=14;x.fillRect(80,y,200,1.5);x.shadowBlur=0}
+   if(scan>0&&scan<1){const y=90+180*scan;x.globalAlpha=solid*Math.sin(scan*3.14);x.fillStyle=acc;x.shadowColor=acc;x.shadowBlur=14;x.fillRect(80,y,200,1.5);x.shadowBlur=0}
    x.strokeStyle=acc;x.lineWidth=2;
    [[104,1.4,.9],[114,-.9,.5]].forEach(([r,sp,al])=>{x.globalAlpha=solid*al;for(let n=0;n<3;n++){const a=t*sp+n*2.094;x.beginPath();x.arc(180,180,r,a,a+.7);x.stroke()}})}
   if(!still)nanoRaf=requestAnimationFrame(frame)})(t0)}
