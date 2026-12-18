@@ -698,7 +698,7 @@ function nanoLogo(){cancelAnimationFrame(nanoRaf);
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,480,480);
   if(t>2.6&&t<4.4)c.drawImage(o,L,L,W,W);
   else for(const p of P){const inn=ease(cl((t-.1-p.d*1.6)/.8)),out=ease(cl((t-4.4-(1-p.d)*.3)/.8)),u=1-inn*(1-out),lock=(t-.9-p.d*1.6)/.4;
-    c.globalAlpha=Math.min(1,inn*6)*(1-out*.6);nanoPlate(c,o,p,T,L,L,W,w,u,acc,u>.01?.55:lock>0&&lock<1?1-lock:0)}
+    const back=t<4.3;c.globalAlpha=back?Math.min(1,inn*4):1-out*.6;nanoPlate(c,o,p,T,L,L,W,w,back?1-inn:u,acc,u>.01?.55:lock>0&&lock<1?1-lock:0,back)}
   if(!still)nanoRaf=requestAnimationFrame(f)})(t0)}
 let welcomeShown=false,cnxT=[];
 function showWelcome(){if(welcomeShown)return;welcomeShown=true;const w=$('welcome'),say=t=>$('cnxMsg').textContent=t;
@@ -2261,8 +2261,10 @@ function nanoPlates(el){
   if(!full)continue;const a=Math.atan2(j+.5-N/2,i+.5-N/2)+(R()-.5)*.5,m=.45+R()*.45;
   P.push({i,j,dx:Math.cos(a)*m,dy:Math.sin(a)*m,spin:(R()-.5)*2.4,d:(1-j/(N-1))*.9+R()*.08})}
  return {o,P,acc,S,N,T}}
-function nanoPlate(c,o,p,T,left,top,W,w,u,acc,glow){const k=1+u*.3;
- c.save();c.translate(left+(p.i+.5)*w+p.dx*W*u,top+(p.j+.5)*w+p.dy*W*u);c.rotate(p.spin*u);c.scale(k,k);
+function nanoPlate(c,o,p,T,left,top,W,w,u,acc,glow,back){let k=1+u*.3,x=left+(p.i+.5)*w+p.dx*W*u,y=top+(p.j+.5)*w+p.dy*W*u,r=p.spin*u;
+ if(back){/* deep behind the logo: small and near the centre, growing as it comes forward */
+  const sc=1/(1+u*5),cx=left+W/2,cy=top+W/2;k=sc;x=cx+(left+(p.i+.5)*w-cx+p.dx*W*u*.7)*sc;y=cy+(top+(p.j+.5)*w-cy+p.dy*W*u*.7)*sc;r=p.spin*u*.5}
+ c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);
  c.drawImage(o,p.i*T,p.j*T,T,T,-w/2,-w/2,w+.4,w+.4);
  if(glow){c.globalAlpha=glow;c.strokeStyle=acc;c.lineWidth=1;c.strokeRect(-w/2,-w/2,w,w)}
  c.restore()}
