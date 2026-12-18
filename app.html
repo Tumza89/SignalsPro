@@ -498,7 +498,27 @@ body::before,body::after{display:none!important}
 #offBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:60;display:none;padding:9px 16px;border-radius:999px;background:#1c1c24;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
 html.off #offBar{display:block}
 body:not(.th) #thPanel{box-shadow:none!important;border-right-color:transparent!important}   /* the closed menu no longer leaks a coloured edge */
-</style></head>
+</style><style id="hi-css">
+/* adaptive interface: the app's energy follows the market */
+body{--mg:rgba(var(--w),.0);--mp:4s}
+body.mood-calm{--mp:5s}body.mood-active{--mp:2.6s}body.mood-hot{--mp:1.3s}
+#mood{position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:moodRun var(--mp) linear infinite;opacity:.7}
+body.mood-hot #mood{height:3px;opacity:1;filter:drop-shadow(0 0 6px var(--sell))}body.mood-active #mood{filter:drop-shadow(0 0 5px var(--accent))}
+@keyframes moodRun{from{background-position:-40% 0}to{background-position:140% 0}}
+body.mood-hot .pl.on{animation:moodPulse 1.3s ease-in-out infinite}body.mood-active .pl.on{animation:moodPulse 2.6s ease-in-out infinite}
+@keyframes moodPulse{50%{box-shadow:0 0 22px rgba(var(--w),.12)}}
+#nmapC canvas{width:100%;height:290px;display:block;touch-action:pan-y;margin:0 -2px}
+#nmapC .hd{display:flex;justify-content:space-between;align-items:center}
+#moodChip{font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:20px;border:1px solid rgba(var(--w),.2);color:var(--t2)}
+body.mood-active #moodChip{color:var(--accent);border-color:var(--accent)}body.mood-hot #moodChip{color:var(--sell);border-color:var(--sell)}
+#mic{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:1px solid var(--accent);background:rgba(var(--w),.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--accent);z-index:70;display:none;align-items:center;justify-content:center;padding:0}
+#mic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#mic.on{background:var(--accent);color:#000;animation:micP 1s infinite}
+@keyframes micP{50%{box-shadow:0 0 0 10px rgba(var(--w),.08)}}
+#vox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(148px + env(safe-area-inset-bottom,0px));max-width:84vw;padding:10px 16px;border-radius:14px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(var(--w),.15);color:#fff;font-size:14px;font-weight:600;z-index:70;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#vox.on{opacity:1}
+</style>
+</head>
 <body>
 
 <div id="offBar" role="status">Offline · showing saved data</div>
@@ -2506,4 +2526,77 @@ if('serviceWorker'in navigator){
   b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b)});
 }
 addEventListener('resize',draw);
-</script></body></html>
+</script><script id="hi-js">
+(function(){
+var CUR=["USD","EUR","GBP","JPY","AUD","NZD","CAD","CHF","XAU"],ST={},SL=[],NI={};
+/* ---------- keep the latest scan so the map and the voice can use it ---------- */
+var _rs=renderStr,_rc=renderScan;
+renderStr=function(st,pt){ST=st||{};try{localStorage.setItem("sp_st",JSON.stringify(ST))}catch(e){}mood();return _rs.apply(this,arguments)};
+renderScan=function(l){SL=l||[];return _rc.apply(this,arguments)};
+try{ST=JSON.parse(localStorage.getItem("sp_st")||"{}")}catch(e){}
+/* ---------- adaptive interface ---------- */
+var bar=document.createElement("div");bar.id="mood";document.body.appendChild(bar);
+function mood(){var v=Object.values(ST).filter(function(x){return typeof x==="number"});if(!v.length)return;
+ var sp=Math.max.apply(0,v)-Math.min.apply(0,v),m=sp>=1.5?"hot":sp>=.9?"active":"calm";
+ document.body.classList.remove("mood-calm","mood-active","mood-hot");document.body.classList.add("mood-"+m);
+ var c=document.getElementById("moodChip");if(c)c.textContent={calm:"MARKET CALM",active:"MARKET ACTIVE",hot:"MARKET VOLATILE"}[m]}
+/* ---------- live 3D market map ---------- */
+var card=document.createElement("div");card.className="card";card.id="nmapC";
+card.innerHTML='<div class="hd"><div style="font-size:15px;font-weight:800">Live market map</div><span id="moodChip">NO DATA</span></div><canvas id="nmap"></canvas><div class="note" style="margin:0">Glow and size show currency strength. Bright links are live setups from your last scan. Drag to rotate.</div>';
+document.getElementById("scStr").before(card);
+var cv=document.getElementById("nmap"),x=cv.getContext("2d"),yaw=0,pit=.35,drag=0,lx=0,ly=0,H=290,Wd=300,dpr=Math.min(devicePixelRatio||1,2);
+CUR.forEach(function(c,i){var k=(i+.5)/CUR.length,a=Math.acos(1-2*k),b=Math.PI*(1+Math.sqrt(5))*i;NI[c]={x:Math.sin(a)*Math.cos(b),y:Math.cos(a),z:Math.sin(a)*Math.sin(b)}});
+function size(){var r=cv.getBoundingClientRect();Wd=r.width||300;cv.width=Wd*dpr;cv.height=H*dpr}
+cv.addEventListener("pointerdown",function(e){drag=1;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-lx)*.01;pit=Math.max(-1,Math.min(1,pit+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY});
+cv.addEventListener("pointerup",function(){drag=0});
+var cs=getComputedStyle(document.body),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function col(n,d){return cs.getPropertyValue(n).trim()||d}
+function proj(c,R){var p=NI[c],cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),
+ x1=p.x*cy-p.z*sy,z1=p.x*sy+p.z*cy,y1=p.y*cp-z1*sp,z2=p.y*sp+z1*cp,f=3.2/(3.2+z2);return{x:Wd/2+x1*R*f,y:H/2+y1*R*f,z:z2,f:f}}
+function frame(now){requestAnimationFrame(frame);if(!card.offsetParent||document.hidden)return;
+ if(!cv.width||Math.abs(cv.width/dpr-cv.getBoundingClientRect().width)>2)size();
+ if(!drag&&!still)yaw+=.004;var t=now/1000,buy=col("--buy","#0f5"),sell=col("--sell","#f33"),acc=col("--accent","#38f"),tx=col("--text","#fff"),R=Math.min(Wd,H)*.36;
+ x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wd,H);var P={};CUR.forEach(function(c){P[c]=proj(c,R)});
+ /* currency pairs: faint links; scanned setups glow and carry data packets */
+ x.lineWidth=1;PAIRSX.forEach(function(q){var a=P[q[0]],b=P[q[1]];x.globalAlpha=.1*Math.min(a.f,b.f);x.strokeStyle=tx;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()});
+ SL.forEach(function(r){if(!r||!r.p||!r.sym||!/^[A-Z]{3}\/[A-Z]{3}$/.test(r.sym))return;var b=r.sym.slice(0,3),q=r.sym.slice(4);if(!P[b]||!P[q])return;
+  var buyS=r.p.side==="BUY",A=buyS?P[q]:P[b],B=buyS?P[b]:P[q],c=buyS?buy:sell,w=.6+((r.score||50)/100)*2;
+  x.globalAlpha=.85;x.strokeStyle=c;x.lineWidth=w;x.shadowColor=c;x.shadowBlur=8;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();x.shadowBlur=0;
+  for(var k=0;k<4;k++){var u=(t*.5+k/4)%1;x.fillStyle="#fff";x.globalAlpha=Math.sin(u*3.14);x.fillRect(A.x+(B.x-A.x)*u-1.5,A.y+(B.y-A.y)*u-1.5,3,3)}});
+ /* currency nodes: a cluster of nano plates whose size follows strength */
+ CUR.slice().sort(function(a,b){return P[b].z-P[a].z}).forEach(function(c){var p=P[c],v=ST[c],has=typeof v==="number",s=has?Math.abs(v):.15,cc=!has?tx:v>=0?buy:sell,r=(7+s*13)*p.f,n=14;
+  x.globalAlpha=.18*p.f;x.fillStyle=cc;x.beginPath();x.arc(p.x,p.y,r*1.9,0,6.283);x.fill();
+  for(var i=0;i<n;i++){var a=i*2.4+t*(.6+i%3*.2)*(has?1:.3),d=r*(.25+(i%5)/5*.95),sz=(2+s*2)*p.f;x.globalAlpha=(.45+.55*Math.sin(t*2+i))*Math.min(1,.4+p.f*.6);x.fillStyle=cc;x.fillRect(p.x+Math.cos(a)*d-sz/2,p.y+Math.sin(a)*d*.8-sz/2,sz,sz)}
+  x.globalAlpha=Math.min(1,.5+p.f*.5);x.fillStyle=tx;x.font="800 "+(10+p.f*2)+"px system-ui,sans-serif";x.textAlign="center";x.fillText(c,p.x,p.y-r-6*p.f);
+  if(has){x.fillStyle=cc;x.font="700 10px system-ui,sans-serif";x.fillText((v>0?"+":"")+Math.round(v*100),p.x,p.y+r+12*p.f)}});
+ x.globalAlpha=1}
+var PAIRSX=[];PAIRS.forEach(function(q){PAIRSX.push([q[0].slice(0,3),q[0].slice(4)])});
+requestAnimationFrame(frame);mood();
+/* ---------- voice control ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.createElement("button"),vox=document.createElement("div");
+mic.id="mic";mic.setAttribute("aria-label","Voice control");mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';vox.id="vox";
+document.body.append(mic,vox);if(SR)mic.style.display="flex";
+var NAMES={"euro":"EUR/USD","eur":"EUR/USD","pound":"GBP/USD","cable":"GBP/USD","sterling":"GBP/USD","gbp":"GBP/USD","aussie":"AUD/USD","aud":"AUD/USD","kiwi":"NZD/USD","nzd":"NZD/USD","yen":"USD/JPY","jpy":"USD/JPY","loonie":"USD/CAD","canadian":"USD/CAD","cad":"USD/CAD","swissy":"USD/CHF","swiss":"USD/CHF","franc":"USD/CHF","chf":"USD/CHF","gold":"XAU/USD","xau":"XAU/USD"},PG={home:"home",scanner:"scan",scan:"scan",indicator:"ind",chart:"ind",settings:"set",setting:"set"},tm;
+function say(t,spk){vox.textContent=t;vox.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){vox.classList.remove("on")},spk?6000:2800);
+ if(spk&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.speak(u)}}
+function run(q){q=q.toLowerCase().trim();
+ if(/\b(read|tell|what).*(signal|setup|trade)/.test(q)||/latest signal/.test(q)){var L=SL.filter(function(r){return r&&r.p&&r.v!=="NO TRADE"&&r.v!=="WATCH"}).sort(function(a,b){return(b.score||0)-(a.score||0)}).slice(0,3);
+  if(!L.length)return say("There are no setups from your last scan. Say scan now to run one.",1);
+  return say(L.map(function(r){var f=function(v){return v.toFixed(r.dec)};return r.sym.replace("/"," ")+", "+r.p.side.toLowerCase()+", score "+r.score+". Entry "+f(r.p.e)+", stop "+f(r.p.sl)+", target "+f(r.p.t1)}).join(". "),1)}
+ if(/\b(scan|run scan)\b/.test(q)){page("scan");setTimeout(function(){var b=document.getElementById("scBtn");if(b)b.click()},300);return say("Scanning the market")}
+ var w=q.split(/\s+/),pair=null;for(var i=0;i<w.length;i++){if(NAMES[w[i]])pair=NAMES[w[i]];var m=q.match(/\b([a-z]{3})\s*\/?\s*([a-z]{3})\b/);if(m&&PAIRS.some(function(z){return z[0].toLowerCase()===m[1]+"/"+m[2]}))pair=m[1].toUpperCase()+"/"+m[2].toUpperCase()}
+ if(pair&&/\b(show|open|chart|go|switch|load)\b/.test(q)){var si=document.getElementById("symIn");si.value=pair;si.onchange();page("ind");return say("Showing "+pair)}
+ for(var k in PG)if(q.indexOf(k)>=0&&/\b(go|show|open|take)\b/.test(q)){page(PG[k]);return say("Opening "+k)}
+ say("I heard \""+q+"\". Try: show gold, scan now, read the latest signal, or go to settings.")}
+var rec=null,on=0;
+mic.onclick=function(){if(on){rec&&rec.stop();return}
+ rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;var fin="";
+ rec.onstart=function(){on=1;mic.classList.add("on");say("Listening…")};
+ rec.onresult=function(e){var t="";for(var i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t}vox.textContent=t||"Listening…";vox.classList.add("on")};
+ rec.onerror=function(e){say(e.error==="not-allowed"?"Allow the microphone to use voice control.":"Could not hear you. Tap and try again.")};
+ rec.onend=function(){on=0;mic.classList.remove("on");if(fin)run(fin)};
+ try{rec.start()}catch(e){}};
+})();
+</script>
+</body></html>
