@@ -698,7 +698,7 @@ function nanoLogo(){cancelAnimationFrame(nanoRaf);
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,480,480);
   if(t>2.6&&t<4.4)c.drawImage(o,L,L,W,W);
   else for(const p of P){const inn=ease(cl((t-.1-p.d*1.6)/.8)),out=ease(cl((t-4.4-(1-p.d)*.3)/.8)),u=1-inn*(1-out),lock=(t-.9-p.d*1.6)/.4;
-    c.globalAlpha=1-out*.6;nanoPlate(c,o,p,T,L,L,W,w,u,acc,u>.01?.55:lock>0&&lock<1?1-lock:0)}
+    c.globalAlpha=Math.min(1,inn*6)*(1-out*.6);nanoPlate(c,o,p,T,L,L,W,w,u,acc,u>.01?.55:lock>0&&lock<1?1-lock:0)}
   if(!still)nanoRaf=requestAnimationFrame(f)})(t0)}
 let welcomeShown=false,cnxT=[];
 function showWelcome(){if(welcomeShown)return;welcomeShown=true;const w=$('welcome'),say=t=>$('cnxMsg').textContent=t;
