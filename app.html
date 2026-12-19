@@ -722,7 +722,7 @@ body.ar-open{overflow:hidden}
 <div class="tfs" id="scChTabs" style="flex-wrap:wrap;margin-top:12px"></div>
 <div class="cvw" id="scCvw" style="margin:0 -18px"><canvas id="scCv"></canvas><button class="chip" id="scLatest" style="display:none;position:absolute;top:8px;left:8px">Latest ›</button><div class="ov" style="right:8px"><button class="chip zb" id="scZo" aria-label="Zoom out">−</button><button class="chip zb" id="scZi" aria-label="Zoom in">+</button></div></div>
 <div class="lg" id="scLg"></div><div id="scAn"></div></div>
-<div id="scStr"></div><div id="scList"></div></section>
+<div id="scMem"></div><div id="scStr"></div><div id="scList"></div></section>
 
 <section class="page" id="p-set"><div class="card" id="acct"><div class="fk">Your account</div><div id="acctRows" style="margin-top:6px"></div></div><div class="card">
 <div id="gBox"><input type="hidden" id="src" value="twelve">
@@ -858,7 +858,7 @@ function page(n){
   window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));document.body.classList.toggle('onind',n==='ind');moveInd(n);if(n==='ind')fit()};
  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{document.startViewTransition(sw)}catch(e){sw()}}else sw();
- if(n==='scan')setTimeout(()=>scDraw(),80);if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',how:'howBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
+ if(n==='scan'){setTimeout(()=>scDraw(),80);try{memRefresh(false,true)}catch(e){}}if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',how:'howBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 // timeframe chips
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
@@ -1800,7 +1800,7 @@ async function scan(auto){
    catch(e){if(/minute/i.test(e.message)&&tries++<1){$('scSt').textContent='Minute limit hit, waiting 30 seconds…';await sleep(30000);continue}
     out.push({sym:list[i],err:e.message,score:-1});if(/day|credits/i.test(e.message)&&!/minute/i.test(e.message))stop=true;break}}
   renderScan(out);if(i<list.length-1&&!stop)await sleep(S.src==='twelve'&&!isFree(list[i])&&!isFree(list[i+1])?8000:300)}
- finalize(out);scAuto(out,auto);const now=Date.now()/1000;out.filter(x=>!x.err&&x.v==='CONFIRMED'&&x.score>=60&&now-(notified[x.sym+x.strat]||0)>3600).forEach(x=>{notified[x.sym+x.strat]=now;const f=v=>v.toFixed(x.dec);logSig({src:'scan',strat:STRATS[x.strat]?STRATS[x.strat].n:'',sym:x.sym,tf:S.stf,type:x.p.side,score:Math.round(x.score),price:f(x.p.e),pl:{e:f(x.p.e),sl:f(x.p.sl),t1:f(x.p.t1),t2:f(x.p.t2)}});notify(`${x.sym} ${x.p.side} CONFIRMED${sl(x)} · Entry ${f(x.p.e)} SL ${f(x.p.sl)} TP1 ${f(x.p.t1)}`)});
+ finalize(out);scAuto(out,auto);try{memAdd(out)}catch(e){}const now=Date.now()/1000;out.filter(x=>!x.err&&x.v==='CONFIRMED'&&x.score>=60&&now-(notified[x.sym+x.strat]||0)>3600).forEach(x=>{notified[x.sym+x.strat]=now;const f=v=>v.toFixed(x.dec);logSig({src:'scan',strat:STRATS[x.strat]?STRATS[x.strat].n:'',sym:x.sym,tf:S.stf,type:x.p.side,score:Math.round(x.score),price:f(x.p.e),pl:{e:f(x.p.e),sl:f(x.p.sl),t1:f(x.p.t1),t2:f(x.p.t2)}});notify(`${x.sym} ${x.p.side} CONFIRMED${sl(x)} · Entry ${f(x.p.e)} SL ${f(x.p.sl)} TP1 ${f(x.p.t1)}`)});
  scanning=false;$('scBtn').disabled=false;$('scSt').textContent=wkNote+'Scan finished at '+new Date().toLocaleTimeString()+'. The chart below shows the best setup. Tap any result to switch it.'}
 function openSym(sym){VO=0;mktFollow(sym);S.sym=sym;S.tf=S.stf;save();$('symIn').value=sym;mark();page('ind')}
 $('scWl').value=S[wlKey()]?S[wlKey()].split(',').join(', '):'';styleRender();showCred();strChips();
@@ -1822,6 +1822,104 @@ function styleRender(){const st=STYLES[S.style];
  $('scStyleD').textContent=st.d+' Entries on '+st.tf+', trend check on '+st.htf+'.'}
 function setStyle(k){S.style=k;S.stf=STYLES[k].tf;save();styleRender();if(typeof htfLbl==='function')htfLbl()}
 $('scBtn').onclick=()=>scan();
+// ---- Signal memory: scanner signals are remembered for 24 hours, per user, and followed to TP or SL even while the app is closed ----
+const MEM_MS=24*36e5;let MEM=null,MEMK='',memBusy=false,memLast=0,memAt=0;
+const memKey=()=>'sp_sg24:'+((typeof EM==='string'&&EM)||'guest');
+function memLoad(){const k=memKey();if(MEM&&MEMK===k)return MEM;MEMK=k;try{MEM=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){MEM=[]}if(!Array.isArray(MEM))MEM=[];memPrune();return MEM}
+function memSave(){try{localStorage.setItem(MEMK,JSON.stringify(MEM))}catch(e){}}
+function memPrune(){const now=Date.now(),n=MEM.length;MEM=MEM.filter(m=>m&&m.t0&&now-m.t0<MEM_MS);return n!==MEM.length}
+const memLive=m=>m.st==='wait'||m.st==='open'||m.st==='tp1';
+// called after every scan: remember each trade setup the scanner found
+function memAdd(out){
+ memLoad();const now=Date.now();
+ out.forEach(r=>{if(!r||r.err||!r.p||r.v==='NO TRADE'||r.v==='WATCH')return;
+  const key=r.sym+'|'+r.strat,old=MEM.find(m=>m.key===key);
+  if(old){if(memLive(old))return;if(old.side===r.p.side&&now-(old.done||old.t0)<18e5)return;MEM.splice(MEM.indexOf(old),1)}
+  const conf=r.v==='CONFIRMED';
+  MEM.push({key,sym:r.sym,strat:r.strat,sn:(STRATS[r.strat]?STRATS[r.strat].n:''),side:r.p.side,e:r.p.e,sl:r.p.sl,t1:r.p.t1,t2:r.p.t2,r1:r.p.r1,r2:r.p.r2,dec:r.dec==null?4:r.dec,tf:S.stf,score:Math.round(r.score||0),conf,
+   t0:now,st:conf?'open':'wait',hit:{},te:conf?now:0,eT:0,ck:0,px:r.p.e,pxT:now})});
+ MEM=MEM.slice(-40);memSave();memRender()}
+// replay the candles that formed since the signal and work out how the trade is going
+function memEval(R,d){
+ if(!d||!d.n||!d.t)return;const b=R.side==='BUY',T=d.t,idx=[];
+ const from=Math.max(R.t0,R.ck||0);
+ for(let i=0;i<d.n;i++){if(T[i]>from)idx.push(i);else break}idx.reverse();
+ if(d.n&&T[d.n-1]>R.t0+(T[0]-T[Math.min(1,d.n-1)]||0)*2&&!R.ck)R.gap=1;
+ for(const i of idx){const h=d.h[i],l=d.l[i],t=T[i];
+  if(R.st==='wait'){
+   const touched=b?l<=R.e:h>=R.e,run=b?h>=R.t1:l<=R.t1;
+   if(touched){R.st='open';R.te=t;R.eT=t;continue}
+   if(run){R.st='miss';R.hit.miss=t;R.done=t;break}
+   continue}
+  if(R.eT&&t<=R.eT)continue;
+  const sl=b?l<=R.sl:h>=R.sl,t1=b?h>=R.t1:l<=R.t1,t2=b?h>=R.t2:l<=R.t2;
+  if(R.st==='open'){if(sl){R.st='sl';R.hit.sl=t;if(t1)R.amb=1;break}if(t2){R.st='tp2';R.hit.tp1=R.hit.tp1||t;R.hit.tp2=t;break}if(t1){R.st='tp1';R.hit.tp1=t}}
+  else if(R.st==='tp1'){if(sl){R.st='tp1sl';R.hit.sl=t;if(t2)R.amb=1;break}if(t2){R.st='tp2';R.hit.tp2=t;break}}}
+ if(d.n>1)R.ck=T[1];
+ const px=d.c[0],now=Date.now();R.px=px;R.pxT=now;
+ if(R.st==='open'||R.st==='tp1'){
+  if(b?px<=R.sl:px>=R.sl){R.hit.sl=now;R.st=R.st==='tp1'?'tp1sl':'sl'}
+  else if(b?px>=R.t2:px<=R.t2){R.hit.tp1=R.hit.tp1||now;R.hit.tp2=now;R.st='tp2'}
+  else if(R.st==='open'&&(b?px>=R.t1:px<=R.t1)){R.hit.tp1=now;R.st='tp1'}}
+ if(!memLive(R)&&!R.done)R.done=now}
+const memR=m=>{const rk=Math.abs(m.e-m.sl)||1e-9;return(m.side==='BUY'?m.px-m.e:m.e-m.px)/rk};
+function memLabel(m){
+ const R=memR(m),rs=(R>=0?'+':'')+R.toFixed(2)+'R';
+ switch(m.st){
+  case'wait':return{h:'WAITING FOR ENTRY',c:'wait',s:'WAITING'};
+  case'open':return{h:R>=0?'TRADE ACTIVE · '+rs:'TRADE ACTIVE · '+rs,c:R>=0?'buy':'sell',s:'ACTIVE'};
+  case'tp1':return{h:'TARGET 1 HIT · RUNNING TO TARGET 2 · '+rs,c:'buy',s:'TP1 HIT'};
+  case'tp2':return{h:'TARGET 2 HIT · +'+(m.r2||0).toFixed(1)+'R',c:'buy',s:'TP2 HIT'};
+  case'sl':return{h:'STOPPED OUT · -1R',c:'sell',s:'STOPPED'};
+  case'tp1sl':return{h:'TARGET 1 HIT, THEN STOPPED',c:'wait',s:'TP1 → SL'};
+  case'miss':return{h:'MISSED · PRICE RAN TO TARGET 1 WITHOUT ENTERING',c:'wait',s:'MISSED'}}
+ return{h:'',c:'wait',s:''}}
+const memAgo=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'};
+function memCard(m){
+ const f=v=>Number(v).toFixed(m.dec),b=m.side==='BUY',px=m.px,lb=memLabel(m),R=memR(m);
+ const pos=v=>Math.max(0,Math.min(100,(b?(v-m.sl)/(m.t2-m.sl):(m.sl-v)/(m.sl-m.t2))*100)),pe=pos(m.e),p1=pos(m.t1);
+ let extra='';
+ if(m.st==='wait'){const dist=Math.abs(px-m.e)/m.e*100;extra=`Price ${f(px)} · ${dist.toFixed(2)}% from the entry at ${f(m.e)}`}
+ else if(m.st==='open'){extra=R>=0?`Price ${f(px)} · ${Math.min(100,Math.round(R/(Math.abs(m.t1-m.e)/(Math.abs(m.e-m.sl)||1e-9))*100))}% of the way to Target 1`:`Price ${f(px)} · ${Math.min(100,Math.round(-R*100))}% of the way to the stop loss`}
+ else extra=`Price ${f(px)}`;
+ const left=MEM_MS-(Date.now()-m.t0);
+ return `<div class="pl ${b?'':'sell'}" onclick="memOpen('${m.sym}','${m.strat}')"><h4><span><b>${m.sym} · ${m.side}</b>${m.sn?' · '+m.sn:''}</span><em>${lb.s}</em></h4>
+ <div class="trk" style="margin-top:6px"><div class="trkh" style="color:var(--${lb.c})">${lb.h}</div><div class="trkb"><i class="trkr" style="width:${pe}%"></i><i class="trkg" style="left:${pe}%;width:${100-pe}%"></i><i class="trkt" style="left:${pe}%"></i><i class="trkt" style="left:${p1}%"></i>${m.st==='wait'||m.st==='miss'?'':`<i class="trkm" style="left:${pos(px)}%"></i>`}</div>
+ <div class="trkl"><span>SL ${f(m.sl)}</span><span style="left:${pe}%">ENTRY ${f(m.e)}</span><span style="left:${p1}%">TP1</span><span style="right:0;left:auto">TP2 ${f(m.t2)}</span></div>
+ <div class="trks">${extra}<br>Signal ${memAgo(Date.now()-m.t0)} ago${m.gap?'<br>Some price history was missing, so this status is approximate.':''}${m.amb?'<br>The stop and a target were inside the same candle, so it is counted as stopped out.':''}</div></div></div>`}
+function memRender(){
+ const el=$('scMem');if(!el)return;memLoad();
+ if(!MEM.length){el.innerHTML='';return}
+ const L=MEM.slice().sort((a,b)=>(memLive(b)-memLive(a))||(b.t0-a.t0));
+ el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px"><div><div style="font-size:15px;font-weight:800">Your signals</div><div class="note" style="margin:2px 0 0" id="scMemSt">${memBusy?'Updating prices…':(memAt?'Prices updated at '+new Date(memAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Saved on this device')}</div></div><div style="display:flex;gap:8px"><button type="button" class="chip" onclick="memRefresh(true)">Refresh</button><button type="button" class="chip" onclick="memClear()">Clear</button></div></div>`+L.map(memCard).join('')}
+function memOpen(sym,strat){if(SCS[sym])scOpen(sym,strat);else openSym(sym)}
+function memClear(){MEM=[];memSave();memRender()}
+const memSleep=ms=>new Promise(r=>setTimeout(r,ms));
+// fetch fresh candles once per symbol and update every remembered trade on it
+async function memRefresh(manual,silent){
+ memLoad();if(memBusy||scanning)return;
+ if(memPrune())memSave();
+ const live=MEM.filter(memLive);if(!live.length){memRender();return}
+ if(!manual&&Date.now()-memLast<3*6e4)return;
+ memBusy=true;memLast=Date.now();memRender();
+ const groups={};live.forEach(m=>{(groups[m.sym+'|'+m.tf]=groups[m.sym+'|'+m.tf]||[]).push(m)});
+ const keys=Object.keys(groups);
+ for(let i=0;i<keys.length;i++){const [sym,tf]=keys[i].split('|');
+  try{const d=await load(sym,tf);if(!isFree(sym))addCred();
+   groups[keys[i]].forEach(m=>{const was=m.st;memEval(m,d);
+    if(!silent&&was!==m.st&&m.st!=='wait'){const lb=memLabel(m);try{notify(`${m.sym} ${m.side}: ${lb.h.toLowerCase()}`,'SignalsPro trade update')}catch(e){}}})}
+  catch(e){}
+  memSave();memRender();
+  if(i<keys.length-1)await memSleep(S.src==='twelve'&&!isFree(sym)?8000:300)}
+ memBusy=false;memAt=Date.now();memSave();memRender()}
+// text summary for Aria
+function memSummary(){memLoad();return MEM.slice().sort((a,b)=>(memLive(b)-memLive(a))||(b.t0-a.t0)).map(m=>({sym:m.sym,side:m.side,st:m.st,label:memLabel(m).s,head:memLabel(m).h,r:memR(m),e:m.e,px:m.px,dec:m.dec,t0:m.t0}))}
+// open the app: show what was remembered straight away, then bring it up to date
+function memBoot(){MEM=null;memLoad();memRender();setTimeout(()=>memRefresh(false,true),2500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-memLast>5*6e4)memRefresh(false,true)});
+setInterval(()=>{const pg=document.getElementById('p-scan');if(!document.hidden&&pg&&pg.classList.contains('on')&&Date.now()-memLast>15*6e4)memRefresh(false,false)},6e4);
+
+const _eaMem=enterApp;enterApp=function(){const r=_eaMem.apply(this,arguments);try{memBoot()}catch(e){}return r};
 const htfLbl=()=>$('scHtf').textContent='Higher-timeframe check ('+HT[S.stf]+'): '+(S.htf?'On (uses 2x credits)':'Off');
 $('scHtf').onclick=()=>{S.htf=!S.htf;save();htfLbl()};htfLbl();
 $('scAuto').onclick=()=>{if(autoT){clearInterval(autoT);autoT=null;$('scAuto').textContent='Auto-scan every 30 min: Off'}else{scan();autoT=setInterval(()=>scan(true),1800000);$('scAuto').textContent='Auto-scan every 30 min: On'}};
@@ -2697,6 +2795,9 @@ function renderCards(L){cardsEl.innerHTML="";(L||[]).forEach(function(c){var d=d
  if(c.k==="sig"){var r=c.r,dd=r.dec==null?4:r.dec,f=function(v){return Number(v).toFixed(dd)};
   d.innerHTML='<div class="h"><b>'+esc(r.sym)+'</b><span class="pl '+esc(r.p.side)+'">'+esc(r.p.side)+'</span><span class="sc">Score '+esc(r.score)+'</span></div><div class="g"><div><s>Entry</s>'+f(r.p.e)+'</div><div><s>Stop</s>'+f(r.p.sl)+'</div><div><s>Target</s>'+f(r.p.t1)+'</div></div>';
   d.onclick=function(){goPair(r.sym);closeAria()}}
+ else if(c.k==="trd"){var m=c.m,dd2=m.dec==null?4:m.dec,f2=function(v){return Number(v).toFixed(dd2)};
+  d.innerHTML='<div class="h"><b>'+esc(m.sym)+'</b><span class="pl '+esc(m.side)+'">'+esc(m.side)+'</span><span class="sc">'+esc(m.label)+'</span></div><div class="g"><div><s>Entry</s>'+f2(m.e)+'</div><div><s>Price now</s>'+f2(m.px)+'</div><div><s>Result</s>'+(m.r>=0?"+":"")+m.r.toFixed(2)+'R</div></div>';
+  d.onclick=function(){goPair(m.sym);closeAria()}}
  else if(c.k==="str"){var row=function(a){return a.map(function(x){return'<span class="'+(x[1]>=0?"u":"d")+'">'+esc(x[0])+" "+sg(x[1])+"</span>"}).join("")};
   d.innerHTML='<div class="lb">Strongest</div><div class="cr">'+row(c.top)+'</div><div class="lb" style="margin-top:12px">Weakest</div><div class="cr">'+row(c.bot)+'</div>'}
  cardsEl.appendChild(d)})}
@@ -2845,7 +2946,16 @@ function think(raw){
  /* advice requests: stay honest */
  if(/\bshould i (buy|sell|trade|enter|take)\b|\bis it (a )?good (time|trade|buy|sell)\b|\bwill (it|price|gold|the (euro|pound|yen|dollar)) (go|rise|fall|drop|pump)\b/.test(q)){var pr=findPair(q),rs=pr&&(SL||[]).filter(function(r){return r&&r.sym===pr&&r.p})[0];
   return"I can’t predict price or tell you what to trade"+N()+", and nobody can. "+(rs?"What I can tell you is what your last scan found: "+sigText(rs)+" ":"I can read you what your last scan found. ")+"Always size your risk before you enter."}
+/* how are my trades doing: reads the 24-hour signal memory */
+ if(/\b(how('?s| is| are| did|'?re)|status|update|progress|doing)\b.*\b(trade|trades|position|positions|signal|signals)\b|\bmy (open |live )?trades\b/.test(q)&&!/\b(latest|read|scan|strong|weak)\b/.test(q)){
+  var TS=typeof memSummary==="function"?memSummary():[];
+  if(!TS.length)return"I’m not tracking any signals right now"+N()+". Run a scan and I’ll follow the trades for you for 24 hours.";
+  var sayOne=function(m){var r=(m.r>=0?"up ":"down ")+Math.abs(m.r).toFixed(1)+" R";return m.sym+" "+m.side.toLowerCase()+" "+({wait:"is waiting for entry",open:"is active, "+r,tp1:"hit target one, "+r,tp2:"hit target two",sl:"was stopped out",tp1sl:"hit target one, then was stopped",miss:"was missed"}[m.st]||"")};
+  OUT.cards=TS.slice(0,4).map(function(m){return{k:"trd",m:m}});
+  OUT.say="You have "+TS.length+(TS.length===1?" signal":" signals")+" from the last 24 hours. "+TS.slice(0,3).map(sayOne).join(". ")+".";
+  return"Here’s how your signals are doing"+N()+"."}
  /* signals */
+
  var pair=findPair(q);
  if(/\b(read|tell|what|give|any|hear)\b.*\b(signal|signals|setup|setups|trade|trades)\b|\blatest signal\b|\bmy signals?\b|\bany setups?\b/.test(q)){
   if(pair){var one=(SL||[]).filter(function(r){return r&&r.sym===pair&&r.p})[0];if(one){OUT.cards=[{k:"sig",r:one}];OUT.say=sigText(one);return one.sym+" setup"+N()+"."}return"Your last scan has no setup for "+pair+". Say “scan now” to run a fresh one."}
