@@ -321,7 +321,8 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #thPanel .dv{height:1px;margin:14px 8px;background:rgba(var(--w),.1)}
 
 /* ===== v2: type, depth, plan ladder ===== */
-.trk{margin-top:14px;padding:12px 14px 12px;border-radius:14px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.1)}.trkh{font:800 12px/1.4 var(--mono);letter-spacing:.5px}
+.tkc{margin-top:14px;padding:12px 14px 12px;border-radius:14px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.1)}.trkh{font:800 12px/1.4 var(--mono);letter-spacing:.5px}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:14px;font-weight:700}.mg s{display:block;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t2);margin-bottom:2px}
 .trkb{position:relative;height:10px;border-radius:6px;background:rgba(var(--w),.08);margin:14px 6px 24px}.trkr,.trkg{position:absolute;top:0;bottom:0}
 .trkr{left:0;background:linear-gradient(90deg,rgba(var(--sellr),.75),rgba(var(--sellr),.25));border-radius:6px 0 0 6px}.trkg{background:linear-gradient(90deg,rgba(var(--buyr),.25),rgba(var(--buyr),.75));border-radius:0 6px 6px 0}
 .trkt{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(var(--w),.55)}.trkm{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--text);border:3px solid var(--bg);box-shadow:0 0 14px var(--accent)}
@@ -630,64 +631,7 @@ body.ar-open{overflow:hidden}
 <div class="note">Limit entries sit a little in front of the zone so near-misses still fill. When a reaction candle closes at the zone the plan switches to ENTER NOW at the market price instead of waiting for a pullback. Entries more than 2 ATR away are shown as watch-only. Stop: a quarter ATR beyond the far edge of the zone. Targets: the next opposite zones (or 1.5R and 3R). Not financial advice.</div></div></div>
 </section>
 
-<section class="page" id="p-how">
-<div class="fh"><button class="fb" id="hBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 115 .9c0 1.7-2.5 2.1-2.5 3.6M12 17.2h.01"/></svg></div><div><div class="ft">How to use</div><div class="fk" style="margin-top:2px">A quick guide to SignalsPro</div></div></div>
 
-<details class="gd" open><summary><span class="gn">1</span>Getting started</summary><div class="gb">
-<p>Open <b>Settings</b> and add your data key. Without it the charts and the scanner stay empty.</p>
-<p>Go to the <b>Indicator</b> page, pick a symbol and a timeframe, then tap the round <b>start</b> button at the top. The pill changes from <b>Stopped</b> to <b>Live</b> and the chart refreshes by itself.</p>
-<p>Tap the menu button (top left) to open <b>Fundamentals</b>, the <b>Signal journal</b> and this guide.</p></div></details>
-
-<details class="gd"><summary><span class="gn">2</span>Reading the chart</summary><div class="gb">
-<p>The circles on the chart mark <b>zones</b>, which are areas where price has turned before.</p>
-<ul><li><b>Red</b> circles are resistance (sell) zones.</li><li><b>Green</b> circles are support (buy) zones.</li></ul>
-<p>A zone is a place to watch, not an instruction. Price can touch a zone, react, or break straight through it.</p>
-<p>Use the <b>+</b> and <b>−</b> buttons to zoom, and the full-screen button for a bigger view. <b>Chart layers</b> lets you switch the market sessions and news markers on or off.</p></div></details>
-
-<details class="gd"><summary><span class="gn">3</span>The advice label (BUY / SELL / WAIT)</summary><div class="gb">
-<p>The big label on the Indicator page changes when price touches a zone: a resistance zone gives <b>SELL</b> and a support zone gives <b>BUY</b>.</p>
-<p>The label does not stay forever. It goes back to <b>WAIT</b> when 6 candles pass without price touching a zone again, or when a candle closes more than 1.5 ATR against the signal. A touch on the other side flips it, and changing symbol or timeframe resets it.</p>
-<p>Treat it as "price just reached a zone", not as "hold this direction all day". Use the trade plan below the chart to decide what to do.</p></div></details>
-
-<details class="gd"><summary><span class="gn">4</span>The trade plan</summary><div class="gb">
-<p>Pull up the panel at the bottom of the Indicator page. Each plan shows an <b>entry</b>, a <b>stop loss</b> and <b>targets</b>, and one of these statuses:</p>
-<ul><li><b>ENTER NOW:</b> a reaction candle has closed at the zone. The entry is at the market price.</li>
-<li><b>IN ZONE:</b> price is at the zone. Wait for a candle to close with a reaction.</li>
-<li><b>NEAR ENTRY / WAIT FOR PRICE:</b> price is not there yet. The entry is a limit order waiting for price to come back.</li>
-<li><b>TOO FAR · WATCH:</b> the entry is more than 2 ATR away. Don't chase it.</li></ul>
-<p>Targets are shown as multiples of your risk (for example 1.4R means a profit of 1.4 times what you risk).</p></div></details>
-
-<details class="gd"><summary><span class="gn">5</span>Scanner</summary><div class="gb">
-<p>The <b>Scanner</b> checks a list of symbols for you. Choose the symbols, your <b>trading style</b> (scalp, day trade or swing) and one or more <b>strategies</b>, then run it. It lists the setups it finds with their entry, stop loss and targets.</p>
-<p>Tap a result to open that symbol on the Indicator page.</p></div></details>
-
-<details class="gd"><summary><span class="gn">6</span>Fundamentals (news)</summary><div class="gb">
-<p>Fundamentals lists high-impact US news such as CPI and NFP, with times. Prices can move sharply around these releases, so it is usually safer to avoid opening new trades just before them.</p>
-<p>The <b>Home</b> page also shows headlines for the indices (NDX, DJI and DAX). Use the chips to filter by index.</p></div></details>
-
-<details class="gd"><summary><span class="gn">7</span>Signal journal</summary><div class="gb">
-<p>Every alert is saved in the journal. Open a signal and mark how it ended so you can see what works for you over time.</p>
-<p>The journal is stored on this device only. Clearing the app's data or reinstalling deletes it, so use <b>Copy journal (CSV)</b> now and then to keep a backup.</p></div></details>
-
-<details class="gd"><summary><span class="gn">8</span>Alerts and themes</summary><div class="gb">
-<p>Turn on alerts in <b>Settings</b> to get a chime or notification for signals and news.</p>
-<p>Tap the sun or moon icon at the top to switch between light and dark mode.</p></div></details>
-
-<details class="gd"><summary><span class="gn">9</span>Technical analysis</summary><div class="gb">
-<p>Open <b>Technical analysis</b> from the menu to see the <b>London open</b> (DAX) and the <b>New York open</b> (Nasdaq 100 and Dow Jones). Each card counts down to the open and shows the open time in South African time (SAST).</p>
-<p>From 30 minutes before the open you get a <b>BUY</b>, <b>SELL</b> or <b>NO TRADE</b> signal with a strength score and the reasons behind it. It locks 5 minutes before the open. <b>Trap risk</b> warns when a spike and reversal is more likely, and after the open the card warns if price goes through a key level and comes back.</p>
-<p>The Nasdaq 100 and Dow Jones are judged separately because they do not always open in the same direction. A signal is a guide, not a guarantee, so always use your stop.</p></div></details>
-
-<details class="gd"><summary><span class="gn">10</span>Indices: prices and the broker</summary><div class="gb">
-<p>NDX and DJI prices come from <b>futures</b> contracts, and DAX from the cash index. Your broker may quote a different price because of spread, rollover or feed timing, so levels can be a few points off.</p>
-<p>Always check your broker's price before you trade, and set your entry, stop loss and targets from it.</p></div></details>
-<details class="gd" id="gdSyn" style="display:none"><summary><span class="gn">11</span>Synthetic indices</summary><div class="gb">
-<p>Use the <b>Markets | Synthetics</b> switch above the symbol box on the <b>Indicator</b> page, and at the top of the <b>Scanner</b>, to move between normal markets and <b>Synthetic indices</b> from Deriv: Volatility, Boom and Crash, Step and Jump. When you switch, the symbol box starts empty so you just type the symbol you want, and each side keeps its own scanner list. They trade 24 hours a day, 7 days a week, including weekends.</p>
-<p>Their prices are generated, so news and real buyers and sellers do not move them. The zones, trade plans and the scanner still work on them, but treat the signals as <b>experimental</b>. Strategies that depend on real sessions or volume (PO3, ORB, VWAP and Order flow) are switched off for them. In their place, the Scanner offers one strategy on Synthetics, <b>Advanced price action</b>: it looks for a pin bar, an engulfing candle or an inside bar break at a support or resistance level the price has tested before, and it ignores Boom, Crash and Jump spike candles.</p>
-<p>They support the M1 to D1 timeframes and need no data key. Always use your stop loss, because these markets can move very fast.</p></div></details>
-
-<div class="note" style="text-align:center;padding:4px 6px 14px">SignalsPro is a tool to help you see the market. It is not financial advice, and you are responsible for your own trades.</div>
-</section>
 
 <section class="page" id="p-ta">
 <div class="fh"><button class="fb" id="taBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fi"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9M15 6h5v5"/></svg></div><div><div class="ft">Technical analysis</div><div class="fk" style="margin-top:2px">London &amp; New York open signals</div></div></div>
@@ -741,7 +685,7 @@ body.ar-open{overflow:hidden}
 <button data-p="set"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 00-2.2-1.3L14 3h-4l-.4 2.5a7 7 0 00-2.2 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 002.2 1.3L10 21h4l.4-2.5a7 7 0 002.2-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg></span>Settings</button></nav>
 
 <div id="thBack"></div>
-<aside id="thPanel"><div class="dh"><div class="l3d" data-l3d style="--s:72px"></div><div class="dw">SIGNALSPRO</div><div class="dl"></div></div><button class="tile" id="fundBtn"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><text class="calDay" x="12" y="18.2" text-anchor="middle" style="fill:var(--btn);stroke:none;font-size:8.5px;font-weight:900;font-family:inherit">1</text></svg></span><span class="tt"><b>Fundamentals</b><i>High-impact US news</i></span><em class="tdot" id="fundDot"></em></button><button class="tile" id="jrnBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></span><span class="tt"><b>Signal journal</b><i>Mark your results</i></span></button><button class="tile" id="taBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9M15 6h5v5"/></svg></span><span class="tt"><b>Technical analysis</b><i>London &amp; New York open signals</i></span></button><button class="tile" id="howBtn"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 115 .9c0 1.7-2.5 2.1-2.5 3.6M12 17.2h.01"/></svg></span><span class="tt"><b>How to use</b><i>A quick guide</i></span></button><button class="tile" id="admBtn" style="display:none"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 5.5a3 3 0 010 5.8M18.5 14.4c2 .7 3.5 2.5 3.5 5.1"/></svg></span><span class="tt"><b>Admin Portal</b><i>Manage subscribers</i></span></button></aside>
+<aside id="thPanel"><div class="dh"><div class="l3d" data-l3d style="--s:72px"></div><div class="dw">SIGNALSPRO</div><div class="dl"></div></div><button class="tile" id="fundBtn"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><text class="calDay" x="12" y="18.2" text-anchor="middle" style="fill:var(--btn);stroke:none;font-size:8.5px;font-weight:900;font-family:inherit">1</text></svg></span><span class="tt"><b>Fundamentals</b><i>High-impact US news</i></span><em class="tdot" id="fundDot"></em></button><button class="tile" id="jrnBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></span><span class="tt"><b>Signal journal</b><i>Mark your results</i></span></button><button class="tile" id="taBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9M15 6h5v5"/></svg></span><span class="tt"><b>Technical analysis</b><i>London &amp; New York open signals</i></span></button><button class="tile" id="admBtn" style="display:none"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 5.5a3 3 0 010 5.8M18.5 14.4c2 .7 3.5 2.5 3.5 5.1"/></svg></span><span class="tt"><b>Admin Portal</b><i>Manage subscribers</i></span></button></aside>
 <script>
 const $=id=>document.getElementById(id);
 const P={zf:.65,ff:2,sf:4,back:1200,shift:8,cool:60,show:{4:1,3:1,1:1,2:1}};
@@ -858,7 +802,7 @@ function page(n){
   window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));document.body.classList.toggle('onind',n==='ind');moveInd(n);if(n==='ind')fit()};
  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{document.startViewTransition(sw)}catch(e){sw()}}else sw();
- if(n==='scan'){setTimeout(()=>scDraw(),80);try{memRefresh(false,true)}catch(e){}}if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',how:'howBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
+ if(n==='scan'){setTimeout(()=>scDraw(),80);try{memRefresh(false,true)}catch(e){}}if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 // timeframe chips
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
@@ -1580,8 +1524,8 @@ function trkHtml(r,E){
  else if(st==='plan'){head=r.p&&r.p.on?'NEW TRADE · TRACKING STARTS NOW':'PLANNED TRADE · NOT ENTERED YET';col='wait'}
  else if(rn>=0){head=(st==='tp1'?'TARGET 1 REACHED · ':'')+'HEADING TO TP · '+Math.min(100,Math.round(rn/(Math.abs(p.t1-p.e)/rk)*100))+'% OF THE WAY TO TP1';col='buy'}
  else{head='HEADING TO SL · '+Math.min(100,Math.round(-rn*100))+'% OF THE WAY TO SL';col='sell'}
- return `<div class="trk"><div class="trkh" style="color:var(--${col})">${head}</div><div class="trkb"><i class="trkr" style="width:${pe}%"></i><i class="trkg" style="left:${pe}%;width:${100-pe}%"></i><i class="trkt" style="left:${pe}%"></i><i class="trkt" style="left:${p1}%"></i><i class="trkm" style="left:${pos(px)}%"></i></div>
- <div class="trkl"><span>SL ${f(p.sl)}</span><span style="left:${pe}%">ENTRY</span><span style="left:${p1}%">TP1</span><span style="right:0;left:auto">TP2 ${f(p.t2)}</span></div>
+ return `<div class="tkc"><div class="trkh" style="color:var(--${col})">${head}</div><div class="trkb"><i class="trkr" style="width:${pe}%"></i><i class="trkg" style="left:${pe}%;width:${100-pe}%"></i><i class="trkt" style="left:${pe}%"></i><i class="trkt" style="left:${p1}%"></i><i class="trkm" style="left:${pos(px)}%"></i></div>
+ <div class="trkl"><span>SL</span><span style="left:${pe}%">ENTRY</span><span style="left:${p1}%">TP1</span><span style="right:0;left:auto">TP2</span></div>
  <div class="trks">Price ${f(px)} · ${rn>=0?'+':''}${rn.toFixed(2)}R${tk?' · tracked since '+new Date(tk.t0).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''} · as of the last scan${tk&&tk.amb?'<br>The stop and a target were inside the same candle, so it is counted as stopped out.':''}</div></div>`}
 // ---- scanner chart (its own canvas on the Scanner page, separate from the Indicator) ----
 function scOpen(sym,strat){
@@ -1864,29 +1808,25 @@ function memEval(R,d){
  if(!memLive(R)&&!R.done)R.done=now}
 const memR=m=>{const rk=Math.abs(m.e-m.sl)||1e-9;return(m.side==='BUY'?m.px-m.e:m.e-m.px)/rk};
 function memLabel(m){
- const R=memR(m),rs=(R>=0?'+':'')+R.toFixed(2)+'R';
+ const R=memR(m),rs=(R>=0?'+':'−')+Math.abs(R).toFixed(2)+'R';
  switch(m.st){
-  case'wait':return{h:'WAITING FOR ENTRY',c:'wait',s:'WAITING'};
-  case'open':return{h:R>=0?'TRADE ACTIVE · '+rs:'TRADE ACTIVE · '+rs,c:R>=0?'buy':'sell',s:'ACTIVE'};
-  case'tp1':return{h:'TARGET 1 HIT · RUNNING TO TARGET 2 · '+rs,c:'buy',s:'TP1 HIT'};
-  case'tp2':return{h:'TARGET 2 HIT · +'+(m.r2||0).toFixed(1)+'R',c:'buy',s:'TP2 HIT'};
-  case'sl':return{h:'STOPPED OUT · -1R',c:'sell',s:'STOPPED'};
-  case'tp1sl':return{h:'TARGET 1 HIT, THEN STOPPED',c:'wait',s:'TP1 → SL'};
-  case'miss':return{h:'MISSED · PRICE RAN TO TARGET 1 WITHOUT ENTERING',c:'wait',s:'MISSED'}}
+  case'wait':return{h:'Waiting for entry',c:'wait',s:'WAITING'};
+  case'open':return{h:'Active · '+rs,c:R>=0?'buy':'sell',s:'ACTIVE'};
+  case'tp1':return{h:'Target 1 hit · '+rs,c:'buy',s:'TP1 HIT'};
+  case'tp2':return{h:'Target 2 hit · +'+(m.r2||0).toFixed(1)+'R',c:'buy',s:'TP2 HIT'};
+  case'sl':return{h:'Stopped out · −1R',c:'sell',s:'STOPPED'};
+  case'tp1sl':return{h:'Target 1 hit, then stopped',c:'wait',s:'TP1 → SL'};
+  case'miss':return{h:'Missed · price never reached the entry',c:'wait',s:'MISSED'}}
  return{h:'',c:'wait',s:''}}
 const memAgo=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+'m'};
 function memCard(m){
- const f=v=>Number(v).toFixed(m.dec),b=m.side==='BUY',px=m.px,lb=memLabel(m),R=memR(m);
+ const f=v=>Number(v).toFixed(m.dec),b=m.side==='BUY',px=m.px,lb=memLabel(m);
  const pos=v=>Math.max(0,Math.min(100,(b?(v-m.sl)/(m.t2-m.sl):(m.sl-v)/(m.sl-m.t2))*100)),pe=pos(m.e),p1=pos(m.t1);
- let extra='';
- if(m.st==='wait'){const dist=Math.abs(px-m.e)/m.e*100;extra=`Price ${f(px)} · ${dist.toFixed(2)}% from the entry at ${f(m.e)}`}
- else if(m.st==='open'){extra=R>=0?`Price ${f(px)} · ${Math.min(100,Math.round(R/(Math.abs(m.t1-m.e)/(Math.abs(m.e-m.sl)||1e-9))*100))}% of the way to Target 1`:`Price ${f(px)} · ${Math.min(100,Math.round(-R*100))}% of the way to the stop loss`}
- else extra=`Price ${f(px)}`;
- const left=MEM_MS-(Date.now()-m.t0);
+ const bar=`<div class="trkb" style="margin:4px 6px 16px"><i class="trkr" style="width:${pe}%"></i><i class="trkg" style="left:${pe}%;width:${100-pe}%"></i><i class="trkt" style="left:${pe}%"></i><i class="trkt" style="left:${p1}%"></i>${memLive(m)&&m.st!=='wait'?`<i class="trkm" style="left:${pos(px)}%"></i>`:''}</div>`;
  return `<div class="pl ${b?'':'sell'}" onclick="memOpen('${m.sym}','${m.strat}')"><h4><span><b>${m.sym} · ${m.side}</b>${m.sn?' · '+m.sn:''}</span><em>${lb.s}</em></h4>
- <div class="trk" style="margin-top:6px"><div class="trkh" style="color:var(--${lb.c})">${lb.h}</div><div class="trkb"><i class="trkr" style="width:${pe}%"></i><i class="trkg" style="left:${pe}%;width:${100-pe}%"></i><i class="trkt" style="left:${pe}%"></i><i class="trkt" style="left:${p1}%"></i>${m.st==='wait'||m.st==='miss'?'':`<i class="trkm" style="left:${pos(px)}%"></i>`}</div>
- <div class="trkl"><span>SL ${f(m.sl)}</span><span style="left:${pe}%">ENTRY ${f(m.e)}</span><span style="left:${p1}%">TP1</span><span style="right:0;left:auto">TP2 ${f(m.t2)}</span></div>
- <div class="trks">${extra}<br>Signal ${memAgo(Date.now()-m.t0)} ago${m.gap?'<br>Some price history was missing, so this status is approximate.':''}${m.amb?'<br>The stop and a target were inside the same candle, so it is counted as stopped out.':''}</div></div></div>`}
+ <div style="font:800 13px/1.3 var(--mono);color:var(--${lb.c});margin:0 0 10px">${lb.h}</div>${bar}
+ <div class="mg"><div><s>Entry</s>${f(m.e)}</div><div><s>Stop</s>${f(m.sl)}</div><div><s>Target</s>${f(m.t1)}</div></div>
+ <div class="note" style="margin:10px 0 0">${memAgo(Date.now()-m.t0)} ago${m.amb?' · stop and target were in the same candle, counted as stopped':''}</div></div>`}
 function memRender(){
  const el=$('scMem');if(!el)return;memLoad();
  if(!MEM.length){el.innerHTML='';return}
@@ -1907,7 +1847,7 @@ async function memRefresh(manual,silent){
  for(let i=0;i<keys.length;i++){const [sym,tf]=keys[i].split('|');
   try{const d=await load(sym,tf);if(!isFree(sym))addCred();
    groups[keys[i]].forEach(m=>{const was=m.st;memEval(m,d);
-    if(!silent&&was!==m.st&&m.st!=='wait'){const lb=memLabel(m);try{notify(`${m.sym} ${m.side}: ${lb.h.toLowerCase()}`,'SignalsPro trade update')}catch(e){}}})}
+    if(!silent&&was!==m.st&&m.st!=='wait'){const lb=memLabel(m);try{notify(`${m.sym} ${m.side}: ${lb.h}`,'SignalsPro trade update')}catch(e){}}})}
   catch(e){}
   memSave();memRender();
   if(i<keys.length-1)await memSleep(S.src==='twelve'&&!isFree(sym)?8000:300)}
@@ -2278,7 +2218,7 @@ async function taRun(){const sym=($('taSym').value||'').trim().toUpperCase();if(
 $('taGo').onclick=taRun;$('taSym').oninput=taNote;$('taSym').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('taSym').blur();taRun()}};
 $('taBtn').onclick=()=>{thOpen(false);page('ta')};$('taBack').onclick=()=>page('home');
 
-$('jrnBtn').onclick=()=>{thOpen(false);page('hist')};$('howBtn').onclick=()=>{thOpen(false);page('how')};$('hBack').onclick=()=>page('home');$('jBack').onclick=()=>page('home');
+$('jrnBtn').onclick=()=>{thOpen(false);page('hist')};$('jBack').onclick=()=>page('home');
 // ---- registration and admin ----
 let ROLE='user',ADMPIN='',ADMT=0,ADMU=[],ADMF='pending',ADMQ='',ADMCF='',ADMBUSY=false;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2900,7 +2840,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)stopW
 var NAMES={euro:"EUR/USD",eur:"EUR/USD",pound:"GBP/USD",cable:"GBP/USD",sterling:"GBP/USD",gbp:"GBP/USD",aussie:"AUD/USD",aud:"AUD/USD",kiwi:"NZD/USD",nzd:"NZD/USD",yen:"USD/JPY",jpy:"USD/JPY",loonie:"USD/CAD",canadian:"USD/CAD",cad:"USD/CAD",swissy:"USD/CHF",swiss:"USD/CHF",franc:"USD/CHF",chf:"USD/CHF",gold:"XAU/USD",xau:"XAU/USD",silver:"XAG/USD",xag:"XAG/USD",bitcoin:"BTC/USD",btc:"BTC/USD",ethereum:"ETH/USD",ether:"ETH/USD",eth:"ETH/USD",solana:"SOL/USD",ripple:"XRP/USD",xrp:"XRP/USD",nasdaq:"NDX",ndx:"NDX",dow:"DJI",dji:"DJI",dax:"DAX"};
 var KNOWN=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","NZD/USD","USD/CHF","EUR/JPY","XAU/USD","XAG/USD","BTC/USD","ETH/USD","SOL/USD","XRP/USD","NDX","DJI","DAX"];
 try{PAIRS.forEach(function(z){if(KNOWN.indexOf(z[0])<0)KNOWN.push(z[0])})}catch(e){}
-var PG={home:"home",scanner:"scan",scan:"scan",indicator:"ind",chart:"ind",settings:"set",setting:"set",fundamentals:"fund",fundamental:"fund",news:"fund",calendar:"fund",journal:"hist",history:"hist",guide:"how",tutorial:"how"};
+var PG={home:"home",scanner:"scan",scan:"scan",indicator:"ind",chart:"ind",settings:"set",setting:"set",fundamentals:"fund",fundamental:"fund",news:"fund",calendar:"fund",journal:"hist",history:"hist"};
 function findPair(q){var w=q.replace(/[\/\-]/g," ").split(/\s+/),i,s;
  for(i=0;i<w.length;i++)if(NAMES[w[i]])return NAMES[w[i]];
  for(i=0;i<w.length;i++){if(w[i].length===6){s=(w[i].slice(0,3)+"/"+w[i].slice(3)).toUpperCase();if(KNOWN.indexOf(s)>=0)return s}
