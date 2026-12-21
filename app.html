@@ -246,11 +246,12 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pick .g{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t2);font-weight:800;margin:10px 0 6px}.pick .g:first-child{margin-top:0}
 .pick .row{display:flex;flex-wrap:wrap;gap:6px}.pick .chip{margin:0}
 .pick .chip.on{border-color:var(--accent);color:var(--accent);background:var(--glow)}
-/* Aria market outlook */
-.olh{display:flex;justify-content:space-between;align-items:center;gap:10px}.olh b{font-size:16px}
-.olr{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(var(--w),.08);color:var(--text);padding:11px 0;font:inherit}
-.olr .t{display:flex;gap:8px;align-items:baseline}.olr .t em{margin-left:auto;font-style:normal;font-family:var(--mono);font-weight:800}
-.olr small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--t2)}.olr .u{color:var(--up)}.olr .d{color:var(--dn)}
+/* Aria market outlook (slim strip) */
+#olk{margin:0 0 12px}.olh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--t2);margin-bottom:4px}
+.olh button{background:none;border:0;color:var(--accent);font:inherit;font-weight:800;padding:4px 0}
+#olRows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.olr{background:rgba(var(--w),.05);border:0;border-radius:12px;color:var(--text);padding:7px 2px;font:inherit;font-size:11px;line-height:1.45;text-align:center}
+.olr b,.olr span{display:block;white-space:nowrap}.olr span{font-family:var(--mono)}.olr .u{color:var(--up)}.olr .d{color:var(--dn)}
 /* scanner score rings */
 .sring{position:relative;width:46px;height:46px;flex:none;display:inline-block}
 .sring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -603,12 +604,12 @@ body.ar-open{overflow:hidden}
 <header><div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbadge" id="menuDot"></i></button><div class="brand"><div class="l3d" data-l3d style="--s:46px"></div>SignalsPro</div></div><div style="display:flex;align-items:center;gap:10px"><div class="pill" id="pill">Stopped</div><button id="modeBtn" type="button" aria-label="Switch light or dark mode"></button></div><div class="sess" id="sess"><i></i><span id="sessTx">…</span><b>›</b></div></header><div id="sessPanel"></div>
 <div id="newsBar" style="display:none"></div>
 
-<section class="page on" id="p-home"><div class="card" id="olk"><div class="olh"><div><b>Aria’s market outlook</b><div class="note" id="olS" style="margin:2px 0 0">Reading the markets…</div></div><button class="chip" id="olPlay" type="button">Listen</button></div><div id="olRows"></div><div class="note" style="margin:6px 0 0">Technical read from price data, not financial advice.</div></div><div class="hero">
+<section class="page on" id="p-home"><div id="olk"><div class="olh"><span id="olS">Reading the markets…</span><button id="olPlay" type="button">▶ Listen</button></div><div id="olRows"></div></div><div class="hero">
 <div class="l3d big" data-l3d style="--s:150px"></div>
 <div class="wm">Signals<span>Pro</span></div><div class="sub" id="who">Premium zone indicator</div>
 <div class="chips"><b>Live zones</b><b>Trade plans</b><b>Market scanner</b></div>
 <button class="go" id="go" aria-label="Start or stop" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7.5v15.5"/><path d="M14.6 13.6a15.6 15.6 0 1 0 18.8 0"/></svg></button>
-<div class="hint" id="hint">Tap to start live signals</div></div><div id="ck"></div><div id="hl"></div><div id="news" style="display:none"></div></section>
+<div class="hint" id="hint">Tap to start live signals</div></div><div id="ck"></div><div id="news" style="display:none"></div></section>
 
 <section class="page" id="p-ind">
 <div class="mk"><button type="button" data-m="std">Markets</button><button type="button" data-m="syn">Synthetics</button></div>
@@ -671,6 +672,7 @@ body.ar-open{overflow:hidden}
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
+<label>Aria’s voice</label><select class="inp" id="arVoice"><option value="">Automatic</option></select><button class="btn ghost" id="arTry" type="button">Preview voice</button>
 <button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn red" id="logout">Log out</button>
 </div></section>
 
@@ -2601,8 +2603,9 @@ function hlPaint(){const el=$('hl');if(!el)return;
  const chips=['ALL','NDX','DJI','DAX'].map(k=>`<button class="${HLF===k?'on':''}" onclick="HLF='${k}';hlPaint()">${k==='ALL'?'All':k}</button>`).join('');
  const rows=L.length?L.map(x=>{const m=hlMood(x.t);return `<a class="hli" href="${esc(x.u||'#')}" target="_blank" rel="noopener noreferrer"><b>${esc(x.t)}</b><span>${m?`<i class="hlt ${m}">${m==='u'?'▲ UP':'▼ DOWN'}</i>`:''}<i class="hlt">${(x.ks&&x.ks.length?x.ks:[x.k]).map(k=>k==='ALL'?'MARKETS':esc(k)).join(' · ')}</i>${esc(x.s||'')} · ${x.d?hlAgo(x.d):''}</span></a>`}).join(''):`<div class="note" style="margin:10px 0 4px">${HLB?'Loading headlines…':HLT?'No headlines for this index right now.':'Headlines are unavailable right now.'}</div>`;
  el.innerHTML=`<div class="fcard" style="text-align:left"><div class="hlh"><div><div class="fk">Index headlines</div><div style="font-size:16px;font-weight:800;margin-top:3px">Futures &amp; markets</div></div><a href="#" style="color:var(--accent);font-size:12px;font-weight:700;text-decoration:none" onclick="hlLoad(true);return false">Refresh</a></div><div class="hlf">${chips}</div>${rows}</div>`}
-async function hlLoad(force){
- if(HLB||document.hidden||!$('lock').classList.contains('hidden')||curPage()!=='home')return;
+let HLW=null;function hlLoad(force){return HLW||(HLW=hlFetch(force).finally(()=>{HLW=null}))}
+async function hlFetch(force){
+ if(document.hidden||!$('lock').classList.contains('hidden'))return;
  if(!force&&Date.now()-HLT<3e5)return;
  HLB=true;if(force)hlPaint();
  try{const j=await api('headlines');
@@ -2862,7 +2865,7 @@ function paint(){orbs.forEach(function(o){if(!o)return;o.classList.toggle("liste
  $("arKb").setAttribute("aria-pressed",kb?"true":"false");$("arType").classList.toggle("on",!!kb);
  var p=load_();$("arWk").setAttribute("aria-pressed",p.wake?"true":"false");$("arSpk").setAttribute("aria-pressed",p.mute?"false":"true");btn.classList.toggle("wk",!!(p.wake&&wakeRec))}
 function show(t){say.textContent=t;say.classList.toggle("long",t.length>130);say.style.animation="none";void say.offsetWidth;say.style.animation=""}
-function chips(){var p=load_(),f=fav(),L=["Market outlook","Read my latest signal","Scan the market"];if(f)L.push("Show "+f);else if(p.lastPair)L.push("Show "+p.lastPair);L.push("What can you do?");
+function chips(){var p=load_(),f=fav(),L=["Market outlook","Latest news","Read my latest signal","Scan the market"];if(f)L.push("Show "+f);else if(p.lastPair)L.push("Show "+p.lastPair);L.push("What can you do?");
  var c=$("arChips");c.innerHTML="";L.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){send(t,false)};c.appendChild(b)})}
 function renderCards(L){cardsEl.innerHTML="";(L||[]).forEach(function(c){var d=document.createElement("div");d.className="ar-c";
  if(c.k==="sig"){var r=c.r,dd=r.dec==null?4:r.dec,f=function(v){return Number(v).toFixed(dd)};
@@ -2919,13 +2922,19 @@ var AC=null;function tone(a,b){try{AC=AC||new(window.AudioContext||window.webkit
 var VOICE=null,SPOKEN={"EUR/USD":"euro dollar","GBP/USD":"pound dollar","USD/JPY":"dollar yen","AUD/USD":"aussie dollar","USD/CAD":"dollar canadian","NZD/USD":"kiwi dollar","USD/CHF":"dollar swiss franc","EUR/JPY":"euro yen","GBP/JPY":"pound yen","EUR/GBP":"euro pound","XAU/USD":"gold","XAG/USD":"silver","BTC/USD":"bitcoin","ETH/USD":"ethereum","SOL/USD":"solana","XRP/USD":"ripple","NDX":"the Nasdaq","DJI":"the Dow","DAX":"the DAX"},
  CURS={USD:"the dollar",EUR:"the euro",GBP:"the pound",JPY:"the yen",AUD:"the aussie",NZD:"the kiwi",CAD:"the loonie",CHF:"the swiss franc",XAU:"gold"};
 var FEM=/female|woman|samantha|karen|moira|tessa|serena|fiona|victoria|allison|ava\b|susan|zira|\baria\b|jenny|libby|sonia|natasha|hazel|catherine|nicky|joanna|kendra|salli|kimberly|ivy|amy|emma|zoe|nora|heather|michelle|sara|jessa|clara|leah|luna|olivia|ruth|stephanie|siri/i;
-function pickVoice(){if(VOICE||!SY)return VOICE;var v=SY.getVoices()||[],best=null,bs=-99;
+function savedVoice(){try{return localStorage.getItem("sp_voice")||""}catch(e){return""}}
+function voiceList(){var el=$("arVoice");if(!el||!SY)return;var cur=savedVoice();el.innerHTML='<option value="">Automatic</option>';
+ (SY.getVoices()||[]).filter(function(x){return/^en/i.test(x.lang)}).forEach(function(x){var o=document.createElement("option");o.value=x.voiceURI;o.textContent=x.name+" ("+x.lang+")";el.appendChild(o)});el.value=cur;if(el.selectedIndex<0)el.value=""}
+function preview(){speak("Hi, I’m Aria. Gold is steady, and the London session is under way.",1)}
+if($("arVoice")){$("arVoice").onchange=function(){try{localStorage.setItem("sp_voice",this.value)}catch(e){}VOICE=null;preview()};$("arTry").onclick=preview;$("arVoice").onfocus=function(){if(this.options.length<2)voiceList()};setTimeout(voiceList,500)}
+function pickVoice(){if(VOICE||!SY)return VOICE;var v=SY.getVoices()||[],best=null,bs=-99,want=savedVoice();
+ if(want){var hit=v.filter(function(x){return x.voiceURI===want})[0];if(hit)return VOICE=hit}
  v.forEach(function(x){var n=(x.name||"")+" "+(x.voiceURI||""),l=(x.lang||"").replace("_","-"),s=0;if(!/^en/i.test(l))return;
   if(/female|woman/i.test(n))s+=7;else if(/\bmale\b/i.test(n)||/\b(david|mark|daniel|alex|fred|george|guy|ryan|james|thomas|oliver|rishi|aaron|arthur|gordon|jorge|diego|liam|brian|andrew|eric|roger|steffan)\b/i.test(n))s-=9;
   if(FEM.test(n))s+=6;if(/en-ZA/i.test(l))s+=4;else if(/en-GB|en-AU|en-US/i.test(l))s+=2;if(/premium|enhanced|neural|natural|online/i.test(n))s+=3;if(x.localService)s+=.5;
   if(s>bs){bs=s;best=x}});
  VOICE=best;return best}
-if(SY)SY.onvoiceschanged=function(){VOICE=null};
+if(SY)SY.onvoiceschanged=function(){VOICE=null;voiceList()};
 function speakable(t){var s=String(t).replace(/[✦•·]/g," ");for(var k in SPOKEN)s=s.split(k).join(SPOKEN[k]);
  s=s.replace(/\b(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|XAU)\b/g,function(m){return CURS[m]});return s.replace(/\bSL\b/g,"stop loss").replace(/\s+/g," ").trim()}
 var spN=0,afterCb=null,spokeAt=0;
@@ -2936,7 +2945,7 @@ function speak(t,force,cb){var p=load_();afterCb=cb||null;
  try{SY.cancel()}catch(e){}spN=0;
  var parts=clean.match(/[^.!?]+[.!?]*/g)||[clean],v=pickVoice(),fem=v&&FEM.test(v.name||"");
  parts.forEach(function(s){s=s.trim();if(!s)return;var u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}else u.lang="en-ZA";
-  u.pitch=fem?1:1.1;u.rate=.92;spN++;
+  u.pitch=savedVoice()?1:fem?1:1.1;u.rate=.92;spN++;
   u.onstart=function(){spokeAt=Date.now();mode.speak=1;paint()};u.onboundary=function(){bump(.55+Math.random()*.4)};
   var done=function(){spN--;if(spN<=0){mode.speak=0;paint();var c=afterCb;afterCb=null;if(c)setTimeout(c,300)}};u.onend=done;u.onerror=done;
   SY.speak(u)})}
@@ -3055,6 +3064,9 @@ function think(raw){
 function send(raw,v){raw=String(raw||"").trim();if(!raw)return;if(!panel.classList.contains("on"))openAria(false);
  voiceIn=v;you.textContent=raw;cardsEl.innerHTML="";mode.think=1;paint();bump(.5);
  var q=raw.toLowerCase();
+ if(!pend&&/\b(news|headlines?)\b/.test(q)&&!/\b(open|go to|take me)\b/.test(q)){
+  var k=/nasdaq|ndx|nas ?100/.test(q)?"NDX":/\bdow\b|dji|us ?30/.test(q)?"DJI":/\bdax\b|german/.test(q)?"DAX":"";
+  hlLoad().catch(function(){}).then(function(){mode.think=0;paint();var t=/\bgold\b|xau/.test(q)?"I don’t have a gold news feed. My headlines cover the indices and general markets.":newsText(k);show(t);chips();if(v||!kb)speak(t)});return}
  if(!pend&&/outlook|briefing|market (update|mood)|what'?s happening|how'?s (the )?(market|gold|nasdaq|dow|dax)|how is (the )?(market|gold|nasdaq|dow|dax)/.test(q)){
   var one=findPair(q.replace(/[?!.,']/g," "));olLoad().then(function(){mode.think=0;paint();var t=olText(OL[one]?one:"");show(t);chips();if(v||!kb)speak(t)});return}
  setTimeout(function(){OUT={cards:[],say:"",close:0};var a;try{a=think(raw)}catch(e){a="Sorry, I tripped over that one. Could you say it again?"}
@@ -3077,19 +3089,24 @@ function num(v){return v.toLocaleString("en-US",{maximumFractionDigits:v<10000?1
 function where(o){return o.px>o.hi?"above the previous day’s high of "+num(o.hi):o.px<o.lo?"below the previous day’s low of "+num(o.lo):"between "+num(o.lo)+" support and "+num(o.hi)+" resistance"}
 function news(k){try{return HLD.filter(function(x){return(x.ks||[x.k]).indexOf(k)>=0&&Date.now()-x.d<864e5})[0]}catch(e){return null}}
 function olPaint(){var box=$("olRows");if(!box)return;box.innerHTML="";
- OLM.forEach(function(m){var o=OL[m[0]],n=news(m[2]),b=document.createElement("button");b.type="button";b.className="olr";
-  b.innerHTML='<span class="t"><b>'+m[2]+'</b>'+(o?'<span class="'+(o.dir>0?"u":o.dir<0?"d":"")+'">'+(o.old?"Closed or delayed":o.bias)+'</span><em>'+num(o.px)+'</em><span class="'+(o.ch>=0?"u":"d")+'">'+(o.ch>=0?"+":"")+o.ch.toFixed(2)+'%</span></span><small>'+esc(where(o))+". RSI "+o.rsi+", "+o.mom+"."+(n?"<br>News: "+esc(n.t)+" ("+esc(n.s||"")+")":"")+'</small>':'<span>'+(olBusy?"Analysing…":"Data unavailable")+'</span></span>');
-  b.onclick=function(){openSym(m[0])};box.appendChild(b)});
- $("olS").textContent=(session()==="Weekend"?"Markets closed for the weekend":session()==="Between sessions"?"Between sessions":session()+" session")+(olAt?" · updated "+new Date(olAt).toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"}):"")}
+ OLM.forEach(function(m){var o=OL[m[0]],b=document.createElement("button");b.type="button";b.className="olr";
+  b.innerHTML="<b>"+m[2]+(o&&!o.old?(o.dir>0?' <i class="u">▲</i>':o.dir<0?' <i class="d">▼</i>':" •"):"")+"</b>"+(o?"<span>"+num(o.px)+'</span><span class="'+(o.old?"":o.ch>=0?"u":"d")+'">'+(o.old?"closed":(o.ch>=0?"+":"")+o.ch.toFixed(2)+"%")+"</span>":"<span>"+(olBusy?"…":"no data")+"</span><span>&nbsp;</span>");
+  if(o)b.setAttribute("aria-label",m[1]+", "+o.bias);b.onclick=function(){openSym(m[0])};box.appendChild(b)});
+ var S0=session();$("olS").textContent=(S0==="Weekend"?"Weekend":S0==="Between sessions"?S0:S0+" session")+" · Aria’s read, not advice"}
 function olLoad(force){var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return Promise.resolve();
  if(olBusy)return olBusy;if(!force&&Date.now()-olAt<12e4)return Promise.resolve();
- olBusy=Promise.all(OLM.map(function(m){var t;return Promise.race([Promise.all([load(m[0],"H1",300),load(m[0],"D1",120)]),new Promise(function(_,no){t=setTimeout(no,12000)})])
-   .then(function(x){OL[m[0]]=read(x[0],x[1])}).catch(function(){delete OL[m[0]]}).then(function(){clearTimeout(t);olPaint()})}))
+ olBusy=Promise.all([Promise.race([hlLoad(),new Promise(function(ok){setTimeout(ok,6000)})]).catch(function(){})].concat(OLM.map(function(m){var t;return Promise.race([Promise.all([load(m[0],"H1",300),load(m[0],"D1",120)]),new Promise(function(_,no){t=setTimeout(no,12000)})])
+   .then(function(x){OL[m[0]]=read(x[0],x[1])}).catch(function(){delete OL[m[0]]}).then(function(){clearTimeout(t);olPaint()})})))
   .then(function(){olBusy=null;olAt=Date.now();olPaint()});olPaint();return olBusy}
+function recent(k){return HLD.filter(function(x){return(!k||x.k==="ALL"||(x.ks||[x.k]).indexOf(k)>=0)&&Date.now()-x.d<864e5})}
+function newsNote(k,dir){var n=0;HLD.forEach(function(x){if((x.ks||[x.k]).indexOf(k)>=0&&Date.now()-x.d<864e5){var m=hlMood(x.t);n+=m==="u"?1:m==="d"?-1:0}});
+ if(!n)return"";var side=n>0?"upward":"downward";return" Recent headlines lean "+side+(dir?((n>0?1:-1)===dir?", which supports that.":", which goes against it, so be careful."):".")}
+function newsText(k){var L=recent(k).slice(0,3);if(!L.length)return HLT?"I have no headlines from the last 24 hours for that.":"I can’t reach the headlines right now.";
+ return"Here are the latest headlines. "+L.map(function(x){return x.t.replace(/[.!?]+$/,"")+", from "+(x.s||"an unnamed source")+", "+hlAgo(x.d).replace(/^(\d+)m /,"$1 minutes ").replace(/^(\d+)h /,"$1 hours ")+"."}).join(" ")}
 function olText(only){var S0=session(),L=[];
  OLM.forEach(function(m){if(only&&m[0]!==only)return;var o=OL[m[0]];if(!o){L.push("I can’t get data for "+m[1]+" right now.");return}
   if(o.old){L.push(m[1]+" is closed or delayed. The last price I have is "+num(o.px)+".");return}
-  L.push(m[1]+" is at "+num(o.px)+", "+(o.ch>=0?"up ":"down ")+Math.abs(o.ch).toFixed(2)+" percent. The technical picture is "+o.bias+", "+where(o)+", and "+o.mom+".")});
+  L.push(m[1]+" is at "+num(o.px)+", "+(o.ch>=0?"up ":"down ")+Math.abs(o.ch).toFixed(2)+" percent. The technical picture is "+o.bias+", "+where(o)+", and "+o.mom+"."+newsNote(m[2],o.dir))});
  return(S0==="Weekend"?"Markets are closed for the weekend. ":S0==="Between sessions"?"We are between sessions. ":"The "+S0+" session is under way. ")+L.join(" ")}
 /* browsers may block sound until the first tap, so retry on that tap */
 function sayOutlook(t){var t0=Date.now();if(load_().mute)return;speak(t);
