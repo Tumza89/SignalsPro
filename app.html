@@ -246,17 +246,11 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pick .g{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t2);font-weight:800;margin:10px 0 6px}.pick .g:first-child{margin-top:0}
 .pick .row{display:flex;flex-wrap:wrap;gap:6px}.pick .chip{margin:0}
 .pick .chip.on{border-color:var(--accent);color:var(--accent);background:var(--glow)}
-/* live ticker strip */
-.tkr{margin:0 -16px 14px;overflow:hidden;border-block:1px solid rgba(var(--w),.08);background:rgba(var(--w),.03);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.tkt{display:flex;width:max-content;animation:tkm 40s linear infinite}
-@keyframes tkm{to{transform:translateX(-50%)}}
-.tkr:active .tkt{animation-play-state:paused}
-.tki{display:inline-flex;align-items:baseline;gap:7px;padding:11px 14px;margin-right:10px;background:none;border:0;color:var(--text);font-size:12.5px;white-space:nowrap}
-.tki b{font-size:11px;letter-spacing:.8px;color:var(--t2)}
-.tkp{font-weight:800;font-variant-numeric:tabular-nums}
-.tkc{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
-.tki.cl{opacity:.5}
-@media (prefers-reduced-motion:reduce){.tkt{animation:none !important}.tkr{overflow-x:auto}}
+/* Aria market outlook */
+.olh{display:flex;justify-content:space-between;align-items:center;gap:10px}.olh b{font-size:16px}
+.olr{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(var(--w),.08);color:var(--text);padding:11px 0;font:inherit}
+.olr .t{display:flex;gap:8px;align-items:baseline}.olr .t em{margin-left:auto;font-style:normal;font-family:var(--mono);font-weight:800}
+.olr small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--t2)}.olr .u{color:var(--up)}.olr .d{color:var(--dn)}
 /* scanner score rings */
 .sring{position:relative;width:46px;height:46px;flex:none;display:inline-block}
 .sring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -609,7 +603,7 @@ body.ar-open{overflow:hidden}
 <header><div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbadge" id="menuDot"></i></button><div class="brand"><div class="l3d" data-l3d style="--s:46px"></div>SignalsPro</div></div><div style="display:flex;align-items:center;gap:10px"><div class="pill" id="pill">Stopped</div><button id="modeBtn" type="button" aria-label="Switch light or dark mode"></button></div><div class="sess" id="sess"><i></i><span id="sessTx">…</span><b>›</b></div></header><div id="sessPanel"></div>
 <div id="newsBar" style="display:none"></div>
 
-<section class="page on" id="p-home"><div class="tkr" id="tkr"></div><div class="hero">
+<section class="page on" id="p-home"><div class="card" id="olk"><div class="olh"><div><b>Aria’s market outlook</b><div class="note" id="olS" style="margin:2px 0 0">Reading the markets…</div></div><button class="chip" id="olPlay" type="button">Listen</button></div><div id="olRows"></div><div class="note" style="margin:6px 0 0">Technical read from price data, not financial advice.</div></div><div class="hero">
 <div class="l3d big" data-l3d style="--s:150px"></div>
 <div class="wm">Signals<span>Pro</span></div><div class="sub" id="who">Premium zone indicator</div>
 <div class="chips"><b>Live zones</b><b>Trade plans</b><b>Market scanner</b></div>
@@ -677,7 +671,6 @@ body.ar-open{overflow:hidden}
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<label>Home ticker</label><select class="inp" id="tkSel"><option value="0">Off</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option><option value="600">Every 10 min</option></select>
 <button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn red" id="logout">Log out</button>
 </div></section>
 
@@ -748,7 +741,7 @@ function renderAcct(){
   left=a.expires?Math.ceil((new Date(a.expires+'T23:59:00+02:00')-Date.now())/864e5):null,
   rows=[['Email',EM||'—'],['Plan',a.role==='admin'?'Admin':'Lifetime plan'],['Status',a.status===undefined?'—':cap(a.status)],['Access until',until+(left!=null&&left>=0?' ('+left+(left===1?' day':' days')+' left)':left!=null?' (expired)':'')]];
  const el=$('acctRows');if(el)el.innerHTML=rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid rgba(var(--w),.08)"><span class="note" style="margin:0">${r[0]}</span><b style="font-size:14px;text-align:right;word-break:break-all">${esc(r[1])}</b></div>`).join('')}
-function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();tickerLoad()}
+function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();window.ariaOutlook&&ariaOutlook()}
 // restores a saved session (on load and every 15 minutes)
 async function check(email,silent){
  EM=(email||'').trim().toLowerCase();if(!EM||!TOK)return;
@@ -806,7 +799,7 @@ function page(n){
   window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));document.body.classList.toggle('onind',n==='ind');moveInd(n);if(n==='ind')fit()};
  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{document.startViewTransition(sw)}catch(e){sw()}}else sw();
- if(n==='scan'){setTimeout(()=>scDraw(),80);try{memRefresh(false,true)}catch(e){}}if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();tickerLoad();hlLoad()}try{liveSync()}catch(e){}}
+ if(n==='scan'){setTimeout(()=>scDraw(),80);try{memRefresh(false,true)}catch(e){}}if(n==='ind')tick();if(n==='fund')loadFund();if(n==='ta'){if(!$('taSym').value)$('taSym').value=S.sym;taNote()}{const mp={fund:'fundBtn',hist:'jrnBtn',ta:'taBtn',admin:'admBtn'};document.querySelectorAll('#thPanel .tile').forEach(t=>t.classList.toggle('on',mp[n]===t.id))}if(n==='hist'){renderJournal();settleNews()}if(n==='admin')admOpen();if(n==='home'){renderCk();window.ariaOutlook&&ariaOutlook();hlLoad()}try{liveSync()}catch(e){}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 // timeframe chips
 Object.keys(TFB).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;VO=0;save();mark();tick()};$('tfs').append(b)});
@@ -2465,7 +2458,7 @@ const lyRender=()=>{$('lySes').classList.toggle('on',S.lySes!==false);$('lyNews'
 $('lySes').onclick=()=>{S.lySes=S.lySes===false;save();lyRender();draw()};$('lyNews').onclick=()=>{S.lyNews=S.lyNews===false;save();lyRender();draw()};lyRender();
 $('cv').addEventListener('pointerdown',()=>$('sheet').classList.remove('open'));
 const ptr=document.createElement('div');ptr.id='ptr';ptr.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v10M7 12l5 5 5-5"/></svg>';document.body.appendChild(ptr);
-function refreshNow(){const on=document.querySelector('.page.on'),id=on?on.id:'';let pr=null;if(id==='p-ind')pr=tick();else if(id==='p-home'||id==='p-fund'){pr=loadFund(true);if(id==='p-home')tickerLoad(true)}else return;
+function refreshNow(){const on=document.querySelector('.page.on'),id=on?on.id:'';let pr=null;if(id==='p-ind')pr=tick();else if(id==='p-home'||id==='p-fund'){pr=loadFund(true);if(id==='p-home'&&window.ariaOutlook)ariaOutlook(true)}else return;
  ptr.classList.add('busy');Promise.resolve(pr).catch(()=>{}).then(()=>setTimeout(()=>ptr.classList.remove('busy'),400))}
 (function(){let y0=0,pull=0,act=false;
  const ok=t=>!t.closest('#cv,#sheet,.l3d,input,select,textarea,#thPanel,#lock,#welcome,#aria')&&window.scrollY<=0&&!document.body.classList.contains('fsm');
@@ -2596,40 +2589,6 @@ function l3dLoop(){
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  LG.forEach(o=>{if(o.el.getClientRects().length)l3dTick(o,now,calm)})}
 document.querySelectorAll('[data-l3d]').forEach(mk3d);
-// live ticker strip (Home)
-const TKS=['XAU/USD','EUR/USD','NDX','DJI','DAX','GBP/USD','USD/JPY','BTC/USD','ETH/USD'],TKIV=()=>S.tkIv==null?300:S.tkIv;
-let TKD={},TKT=0,TKB=false;
-try{const c=JSON.parse(localStorage.getItem('sp_tk')||'{}');if(c.d){TKD=c.d;TKT=c.t||0}}catch(e){}
-const tkFmt=p=>p.toFixed(p>=1000?2:p>=20?3:5);
-function tkBuild(){const el=$('tkr');if(!el)return;if(!TKIV()){el.style.display='none';return}el.style.display='';
- const h=TKS.map(s=>`<button class="tki" data-s="${s}" onclick="openSym('${s}')"><b>${s.replace('/','')}</b><span class="tkp">—</span><span class="tkc"></span></button>`).join('');
- el.innerHTML=`<div class="tkt">${h}${h}</div>`}
-function tkPaint(FL){const fx=fxClosed(Date.now());
- document.querySelectorAll('.tki').forEach(b=>{const s=b.dataset.s,d=TKD[s],p=b.querySelector('.tkp'),c=b.querySelector('.tkc');
-  b.classList.toggle('cl',symClosed(s));if(!d)return;
-  p.textContent=tkFmt(d.p);c.textContent=(d.c>=0?'▲ ':'▼ ')+Math.abs(d.c).toFixed(2)+'%';c.style.color=d.c>=0?'var(--up)':'var(--dn)';
-  if(FL&&FL[s]){p.classList.remove('fu','fd');void p.offsetWidth;p.classList.add(FL[s]>0?'fu':'fd')}})}
-async function tickerLoad(force){
- const iv=TKIV();if(!iv||TKB||scanning||document.hidden||!$('lock').classList.contains('hidden')||curPage()!=='home')return;
- if(!force&&Date.now()-TKT<iv*1000-1500)return;
- const syms=S.key?TKS.filter(x=>!isIdx(x)&&!dvm(x)&&(isCrypto(x)||!fxClosed(Date.now()))):[],ix=TKS.filter(isIdx);
- if(!syms.length&&!ix.length&&!TKS.some(dvm))return;
- TKB=true;const FL={},put=(x,p,c)=>{if(!isFinite(p))return;const o=TKD[x];if(o&&o.p!==p)FL[x]=p>o.p?1:-1;TKD[x]={p,c:isFinite(c)?c:0}};
- try{
-  if(syms.length){try{const j=await(await fetch('https://api.twelvedata.com/quote?symbol='+syms.map(encodeURIComponent).join(',')+'&apikey='+encodeURIComponent(S.key))).json();
-   syms.forEach(x=>{const q=syms.length===1?j:j[x];if(!q||q.status==='error'||q.close==null)return;put(x,+q.close,+q.percent_change)});
-   for(let k=0;k<syms.length;k++)addCred()}catch(e){}}
-  await Promise.all(TKS.filter(dvm).map(async x=>{try{const d=await dvLoad(x,'D1',dvm(x));if(d&&d.c.length>1)put(x,d.c[0],(d.c[0]/d.c[1]-1)*100)}catch(e){}}));
-  if(ix.length){let rest=ix.slice();
-   await Promise.all(ix.filter(x=>!IDXS[idxKey(x)].fut).map(async x=>{try{const code=await dvIdxCode(idxKey(x)),d=code&&await dvLoad(x,'D1',code);if(d&&d.c.length>1){put(x,d.c[0],(d.c[0]/d.c[1]-1)*100);rest=rest.filter(y=>y!==x)}}catch(e){}}));   // Deriv first
-   if(rest.length){try{const j=await api('quote',{syms:rest.map(idxKey).join(',')});
-    if(j.ok&&j.q)rest.forEach(x=>{const q=j.q[idxKey(x)];if(q)put(x,+q.p,+q.c)})}catch(e){}}}
-  TKT=Date.now();try{localStorage.setItem('sp_tk',JSON.stringify({t:TKT,d:TKD}))}catch(e){}
-  tkPaint(FL)}
- catch(e){TKT=Date.now()-iv*1000+6e4}
- TKB=false}
-tkBuild();tkPaint();setInterval(()=>{tkPaint();tickerLoad()},30000);
-
 // index headlines (Home) - served by the Apps Script action=headlines
 let HLD=[],HLT=0,HLB=false,HLF='ALL';
 try{const c=JSON.parse(localStorage.getItem('sp_hl')||'{}');if(c.d){HLD=c.d;HLT=c.t||0}}catch(e){}
@@ -2653,8 +2612,8 @@ async function hlLoad(force){
  HLB=false;hlPaint()}
 hlPaint();hlLoad();setInterval(()=>hlLoad(),30000);
 // settings
-S.src='twelve';$('src').value='twelve';$('key').value=S.key;$('iv').value=S.iv;$('tkSel').value=String(S.tkIv==null?300:S.tkIv);$('tz').value=S.tz;
-$('save').onclick=()=>{S.src=$('src').value;S.key=$('key').value.trim();S.iv=+$('iv').value;S.tkIv=+$('tkSel').value;S.tz=$('tz').value;mkFmt();save();renderCk();tkBuild();tkPaint();tickerLoad(true);if(run)setRun(true);$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save settings',1200)};
+S.src='twelve';$('src').value='twelve';$('key').value=S.key;$('iv').value=S.iv;$('tz').value=S.tz;
+$('save').onclick=()=>{S.src=$('src').value;S.key=$('key').value.trim();S.iv=+$('iv').value;S.tz=$('tz').value;mkFmt();save();renderCk();if(run)setRun(true);$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save settings',1200)};
 $('logout').onclick=()=>{ROLE='user';synUI();ADMPIN='';$('admBtn').style.display='none';if(run)setRun(false);try{localStorage.removeItem('sp_em')}catch(e){}EM='';$('emailIn').value='';$('who').textContent='Premium zone indicator';showLock('')};
 $('notif').onclick=()=>{
  if(window.AndroidBridge){try{
@@ -2852,7 +2811,7 @@ var I={kb:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" r
 var P=null,PK="",pend=null,OUT={cards:[],say:"",close:0},kb=0,voiceIn=0;
 function uid(){return(typeof EM==="string"&&EM)?EM:"guest"}
 function blank(){return{name:"",custom:0,visits:0,first:Date.now(),last:0,pairs:{},lastPair:"",asked:0,mute:0,wake:0}}
-function load(){var k="aria:"+uid();if(P&&PK===k)return P;PK=k;var o=null;try{o=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}P=Object.assign(blank(),o||{});return P}
+function load_(){var k="aria:"+uid();if(P&&PK===k)return P;PK=k;var o=null;try{o=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}P=Object.assign(blank(),o||{});return P}
 function save(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
 var BAD=/^(fine|good|great|ok|okay|well|here|back|ready|sure|not|just|so|very|also|still|trader|new|a|an|the|your|you|aria|yes|no|yeah|nope|hi|hello|hey|happy|tired|busy|sorry|confused|looking|trying|going|wondering|interested|using|testing|thanks|thank|cool|nice|alright|doing|hungry|late|early|bored|curious|excited|please|me|my|it|that|this|what|who|why|how|help|scan|show|read|open|start|stop|signal|signals|market)$/i;
 var CMD=/\b(scan|show|signal|signals|market|help|read|open|go|start|stop|chart|settings|what|how|who|why|when|latest|strong|weak|mood|theme|mode|time|date|forget|reset|clear|wipe|remember|call|mute|quiet|name|thanks|thank|bye|hello|cancel|close)\b/i;
@@ -2866,9 +2825,9 @@ function findName(raw,pending){
  if(m)return cleanName(m[1]);
  if(pending){var t=raw.replace(/[^A-Za-z'\- ]/g," ").trim();if(t&&t.split(/\s+/).length<=2&&!CMD.test(t))return cleanName(t)}
  return""}
-function setName(n,custom){var p=load();p.name=n;if(custom)p.custom=1;save();paintHome()}
+function setName(n,custom){var p=load_();p.name=n;if(custom)p.custom=1;save();paintHome()}
 function part(){var h=new Date().getHours();return h<12?"morning":h<18?"afternoon":"evening"}
-function fav(){var p=load(),b="",n=0;for(var k in p.pairs)if(p.pairs[k]>n){n=p.pairs[k];b=k}return n>=2?b:""}
+function fav(){var p=load_(),b="",n=0;for(var k in p.pairs)if(p.pairs[k]>n){n=p.pairs[k];b=k}return n>=2?b:""}
 
 /* ===== UI ===== */
 var btn=document.createElement("button");btn.id="ariaBtn";btn.type="button";btn.setAttribute("aria-label","Talk to Aria");
@@ -2891,7 +2850,7 @@ var hi=document.createElement("div");hi.id="ariaHi";var who=$("who");if(who&&who
 var txt=$("arTxt"),micB=$("arMic"),orbs=[$("arOrb"),micB],you=$("arYou"),say=$("arSay"),cardsEl=$("arCards");
 if(!SRC){$("arWk").style.display="none";kb=1}
 if(!SY)$("arSpk").style.display="none";
-function paintHome(){var p=load();hi.textContent=p.name?"Good "+part()+", "+p.name+"  ·  Ask Aria":"Hi, I’m Aria  ·  Tap to say hello"}
+function paintHome(){var p=load_();hi.textContent=p.name?"Good "+part()+", "+p.name+"  ·  Ask Aria":"Hi, I’m Aria  ·  Tap to say hello"}
 hi.onclick=function(){openAria()};
 var tt;function pop(html){toast.innerHTML=html;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("on")},6000)}
 toast.onclick=function(){toast.classList.remove("on");openAria()};
@@ -2901,9 +2860,9 @@ var mode={listen:0,think:0,speak:0};
 function paint(){orbs.forEach(function(o){if(!o)return;o.classList.toggle("listen",!!mode.listen);o.classList.toggle("think",!!mode.think&&!mode.listen);o.classList.toggle("speak",!!mode.speak&&!mode.listen&&!mode.think)});
  $("arSt").textContent=mode.listen?"Listening…":mode.think?"Thinking…":mode.speak?"Speaking…":(kb?"Type below or tap the orb":"Tap the orb to talk");
  $("arKb").setAttribute("aria-pressed",kb?"true":"false");$("arType").classList.toggle("on",!!kb);
- var p=load();$("arWk").setAttribute("aria-pressed",p.wake?"true":"false");$("arSpk").setAttribute("aria-pressed",p.mute?"false":"true");btn.classList.toggle("wk",!!(p.wake&&wakeRec))}
+ var p=load_();$("arWk").setAttribute("aria-pressed",p.wake?"true":"false");$("arSpk").setAttribute("aria-pressed",p.mute?"false":"true");btn.classList.toggle("wk",!!(p.wake&&wakeRec))}
 function show(t){say.textContent=t;say.classList.toggle("long",t.length>130);say.style.animation="none";void say.offsetWidth;say.style.animation=""}
-function chips(){var p=load(),f=fav(),L=["Read my latest signal","Scan the market","Market mood"];if(f)L.push("Show "+f);else if(p.lastPair)L.push("Show "+p.lastPair);L.push("What can you do?");
+function chips(){var p=load_(),f=fav(),L=["Market outlook","Read my latest signal","Scan the market"];if(f)L.push("Show "+f);else if(p.lastPair)L.push("Show "+p.lastPair);L.push("What can you do?");
  var c=$("arChips");c.innerHTML="";L.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){send(t,false)};c.appendChild(b)})}
 function renderCards(L){cardsEl.innerHTML="";(L||[]).forEach(function(c){var d=document.createElement("div");d.className="ar-c";
  if(c.k==="sig"){var r=c.r,dd=r.dec==null?4:r.dec,f=function(v){return Number(v).toFixed(dd)};
@@ -2916,8 +2875,8 @@ function renderCards(L){cardsEl.innerHTML="";(L||[]).forEach(function(c){var d=d
   d.innerHTML='<div class="lb">Strongest</div><div class="cr">'+row(c.top)+'</div><div class="lb" style="margin-top:12px">Weakest</div><div class="cr">'+row(c.bot)+'</div>'}
  cardsEl.appendChild(d)})}
 
-function openAria(auto){load();var was=panel.classList.contains("on");panel.classList.add("on");document.body.classList.add("ar-open");toast.classList.remove("on");stopWake();vv();sizeC();
- if(was)return;you.textContent="";cardsEl.innerHTML="";var p=load();chips();paint();
+function openAria(auto){load_();var was=panel.classList.contains("on");panel.classList.add("on");document.body.classList.add("ar-open");toast.classList.remove("on");stopWake();vv();sizeC();
+ if(was)return;you.textContent="";cardsEl.innerHTML="";var p=load_();chips();paint();
  if(!p.name&&!p.asked){p.asked=1;save();pend={k:"name"};var t="Hi, I’m Aria, your personal trading assistant. What should I call you?";show(t);speak(t,1);return}
  show(p.name?"Good "+part()+", "+p.name+". What can I do for you?":"I’m listening.");
  if(auto!==false&&SRC&&!kb)setTimeout(listen,260)}
@@ -2925,8 +2884,8 @@ function closeAria(){panel.classList.remove("on");document.body.classList.remove
 btn.onclick=function(){panel.classList.contains("on")?closeAria():openAria()};
 $("arX").onclick=closeAria;
 $("arKb").onclick=function(){kb=kb?0:1;if(!SRC)kb=1;paint();if(kb){stopListen();setTimeout(function(){txt.focus()},60)}};
-$("arSpk").onclick=function(){var p=load();p.mute=p.mute?0:1;save();if(p.mute&&SY)SY.cancel();paint()};
-$("arWk").onclick=function(){var p=load();p.wake=p.wake?0:1;save();paint();
+$("arSpk").onclick=function(){var p=load_();p.mute=p.mute?0:1;save();if(p.mute&&SY)SY.cancel();paint()};
+$("arWk").onclick=function(){var p=load_();p.wake=p.wake?0:1;save();paint();
  show(p.wake?"Okay. While SignalsPro is open, just say “Hey Aria”. This is experimental and your browser will show its microphone indicator.":"Hands-free is off.")};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&panel.classList.contains("on"))closeAria()});
 function vv(){var v=window.visualViewport;if(!v)return;if(v.height<window.innerHeight-60){panel.style.top=v.offsetTop+"px";panel.style.height=v.height+"px"}else{panel.style.top="";panel.style.height=""}}
@@ -2969,16 +2928,16 @@ function pickVoice(){if(VOICE||!SY)return VOICE;var v=SY.getVoices()||[],best=nu
 if(SY)SY.onvoiceschanged=function(){VOICE=null};
 function speakable(t){var s=String(t).replace(/[✦•·]/g," ");for(var k in SPOKEN)s=s.split(k).join(SPOKEN[k]);
  s=s.replace(/\b(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|XAU)\b/g,function(m){return CURS[m]});return s.replace(/\bSL\b/g,"stop loss").replace(/\s+/g," ").trim()}
-var spN=0,afterCb=null;
+var spN=0,afterCb=null,spokeAt=0;
 /* speaks, then calls cb when finished (or straight away when voice replies are off) */
-function speak(t,force,cb){var p=load();afterCb=cb||null;
+function speak(t,force,cb){var p=load_();afterCb=cb||null;
  if(!SY||(p.mute&&!force)){if(cb)setTimeout(function(){var c=afterCb;afterCb=null;c&&c()},350);return}
  var clean=speakable(t);if(!clean){if(cb)cb();return}
  try{SY.cancel()}catch(e){}spN=0;
  var parts=clean.match(/[^.!?]+[.!?]*/g)||[clean],v=pickVoice(),fem=v&&FEM.test(v.name||"");
  parts.forEach(function(s){s=s.trim();if(!s)return;var u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}else u.lang="en-ZA";
-  u.pitch=fem?1.06:1.2;u.rate=1.02;spN++;
-  u.onstart=function(){mode.speak=1;paint()};u.onboundary=function(){bump(.55+Math.random()*.4)};
+  u.pitch=fem?1:1.1;u.rate=.92;spN++;
+  u.onstart=function(){spokeAt=Date.now();mode.speak=1;paint()};u.onboundary=function(){bump(.55+Math.random()*.4)};
   var done=function(){spN--;if(spN<=0){mode.speak=0;paint();var c=afterCb;afterCb=null;if(c)setTimeout(c,300)}};u.onend=done;u.onerror=done;
   SY.speak(u)})}
 function stopAll(){afterCb=null;try{SY&&SY.cancel()}catch(e){}spN=0;mode.speak=0;stopListen();paint()}
@@ -2999,13 +2958,13 @@ function listen(){if(!SRC)return;if(mode.listen)return;stopWake();try{SY&&SY.can
   try{me.start()}catch(e){mode.listen=0;paint()}},170)}
 
 /* ===== “Hey Aria” (experimental): listens quietly while the app is open ===== */
-function startWake(){var p=load();if(!SRC||!p.wake||wakeRec||panel.classList.contains("on")||document.hidden)return;var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;
+function startWake(){var p=load_();if(!SRC||!p.wake||wakeRec||panel.classList.contains("on")||document.hidden)return;var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;
  var r=wakeRec=new SRC();r.lang=lang;r.continuous=true;r.interimResults=false;
  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;var t=e.results[i][0].transcript.toLowerCase(),
    m=t.match(/\b(?:hey|hi|ok|okay|hello)[ ,]+(?:aria|area|arya|ariya|maria|ariah)\b[ ,.]*(.*)$/);
   if(m){var rest=(m[1]||"").trim();stopWake();openAria(false);tone(520,780);if(rest.length>2)send(rest,true);else setTimeout(listen,200);return}}};
  r.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){p.wake=0;save();paint()}if(e.error==="language-not-supported")lang="en-US"};
- r.onend=function(){if(wakeRec===r){wakeRec=null;paint();if(load().wake&&!panel.classList.contains("on"))setTimeout(startWake,700)}};
+ r.onend=function(){if(wakeRec===r){wakeRec=null;paint();if(load_().wake&&!panel.classList.contains("on"))setTimeout(startWake,700)}};
  try{r.start();paint()}catch(e){wakeRec=null}}
 function stopWake(){var r=wakeRec;wakeRec=null;if(r){try{r.abort()}catch(e){}}paint()}
 document.addEventListener("visibilitychange",function(){if(document.hidden)stopWake();else setTimeout(startWake,500)});
@@ -3020,17 +2979,17 @@ function findPair(q){var w=q.replace(/[\/\-]/g," ").split(/\s+/),i,s;
  for(i=0;i<w.length;i++){if(w[i].length===6){s=(w[i].slice(0,3)+"/"+w[i].slice(3)).toUpperCase();if(KNOWN.indexOf(s)>=0)return s}
   if(w[i+1]&&w[i].length===3&&w[i+1].length===3){s=(w[i]+"/"+w[i+1]).toUpperCase();if(KNOWN.indexOf(s)>=0)return s}}
  return""}
-function viewPair(s){var p=load();p.pairs[s]=(p.pairs[s]||0)+1;p.lastPair=s;save()}
+function viewPair(s){var p=load_();p.pairs[s]=(p.pairs[s]||0)+1;p.lastPair=s;save()}
 var si=$("symIn");if(si)si.addEventListener("change",function(){var v=(si.value||"").trim().toUpperCase();if(v&&v.length<=10)viewPair(v)});
 function sigText(r){var d=r.dec==null?4:r.dec,f=function(v){return Number(v).toFixed(d)};return r.sym+": "+r.p.side.toLowerCase()+", score "+r.score+". Entry "+f(r.p.e)+", stop "+f(r.p.sl)+", target "+f(r.p.t1)+"."}
 function liveSetups(){return(SL||[]).filter(function(r){return r&&r.p&&r.v!=="NO TRADE"&&r.v!=="WATCH"}).sort(function(a,b){return(b.score||0)-(a.score||0)})}
 function strengths(){var a=[];for(var k in ST)if(typeof ST[k]==="number")a.push([k,ST[k]]);return a.sort(function(x,y){return y[1]-x[1]})}
 function sg(v){return(v>0?"+":"")+Math.round(v*100)}
-function N(){var n=load().name;return n?", "+n:""}
+function N(){var n=load_().name;return n?", "+n:""}
 function goPair(pair){var s=$("symIn");if(!s)return false;s.value=pair;if(s.onchange)s.onchange();else s.dispatchEvent(new Event("change"));viewPair(pair);page("ind");return true}
 
 function think(raw){
- var p=load(),q=raw.toLowerCase().replace(/[“”"!?,]/g,"").replace(/^(hey |hi |ok |okay )?aria[ ,]*/,"").replace(/\bplease\b/g,"").replace(/\s+/g," ").trim();
+ var p=load_(),q=raw.toLowerCase().replace(/[“”"!?,]/g,"").replace(/^(hey |hi |ok |okay )?aria[ ,]*/,"").replace(/\bplease\b/g,"").replace(/\s+/g," ").trim();
  /* conversation state: Aria asked something */
  if(pend){var k=pend;pend=null;
   if(k.k==="name"){var n=findName(raw,true);
@@ -3095,21 +3054,64 @@ function think(raw){
 
 function send(raw,v){raw=String(raw||"").trim();if(!raw)return;if(!panel.classList.contains("on"))openAria(false);
  voiceIn=v;you.textContent=raw;cardsEl.innerHTML="";mode.think=1;paint();bump(.5);
+ var q=raw.toLowerCase();
+ if(!pend&&/outlook|briefing|market (update|mood)|what'?s happening|how'?s (the )?(market|gold|nasdaq|dow|dax)|how is (the )?(market|gold|nasdaq|dow|dax)/.test(q)){
+  var one=findPair(q.replace(/[?!.,']/g," "));olLoad().then(function(){mode.think=0;paint();var t=olText(OL[one]?one:"");show(t);chips();if(v||!kb)speak(t)});return}
  setTimeout(function(){OUT={cards:[],say:"",close:0};var a;try{a=think(raw)}catch(e){a="Sorry, I tripped over that one. Could you say it again?"}
   mode.think=0;paint();show(a);renderCards(OUT.cards);chips();
   var finish=function(){if(OUT.close){closeAria();return}if(pend&&SRC&&!kb&&panel.classList.contains("on"))listen()};
   if(v||!kb)speak(OUT.say||a,0,finish);else setTimeout(finish,200)},v?240:420)}
 
+/* ===== market outlook: H1 + daily price data for gold and the indices ===== */
+var OLM=[["XAU/USD","Gold","XAUUSD"],["DJI","The Dow","DJI"],["NDX","The Nasdaq","NDX"],["DAX","The DAX","DAX"]],OL={},olAt=0,olBusy=null,olSaid="";
+function hourIn(z){return +new Intl.DateTimeFormat("en-GB",{timeZone:z,hour:"2-digit",hourCycle:"h23"}).format(new Date())}
+function session(){if(fxClosed(Date.now()))return"Weekend";var n=hourIn("America/New_York"),l=hourIn("Europe/London"),t=hourIn("Asia/Tokyo");
+ return n>=8&&n<17?"New York":l>=8&&l<17?"London":t>=9&&t<18?"Asia":"Between sessions"}
+function rsi14(c){var g=0,l=0,i=Math.min(c.length-2,100);for(var a=0,b=0;i>=0;i--){var d=c[i]-c[i+1];a=(a*13+Math.max(d,0))/14;b=(b*13+Math.max(-d,0))/14}return b?100-100/(1+a/b):100}
+function read(h,d){var px=h.c[0],f=ema(h.c.slice(0,200),20),s=ema(h.c.slice(0,200),50),D=ema(d.c.slice(0,100),20),r=rsi14(h.c);
+ var v=(px>f?1:-1)+(f>s?1:-1)+(px>D?1:-1);
+ return{px:px,ch:(px/d.c[1]-1)*100,bias:v>=2?(v===3?"bullish":"leaning bullish"):v<=-2?(v===-3?"bearish":"leaning bearish"):"mixed",dir:v>=2?1:v<=-2?-1:0,
+  rsi:Math.round(r),mom:r>=70?"stretched to the upside":r<=30?"stretched to the downside":r>=55?"buyers have momentum":r<=45?"sellers have momentum":"momentum is flat",
+  hi:d.h[1],lo:d.l[1],old:Date.now()-h.t[0]>8.1e6,t:h.t[0]}}
+function num(v){return v.toLocaleString("en-US",{maximumFractionDigits:v<10000?1:0})}
+function where(o){return o.px>o.hi?"above the previous day’s high of "+num(o.hi):o.px<o.lo?"below the previous day’s low of "+num(o.lo):"between "+num(o.lo)+" support and "+num(o.hi)+" resistance"}
+function news(k){try{return HLD.filter(function(x){return(x.ks||[x.k]).indexOf(k)>=0&&Date.now()-x.d<864e5})[0]}catch(e){return null}}
+function olPaint(){var box=$("olRows");if(!box)return;box.innerHTML="";
+ OLM.forEach(function(m){var o=OL[m[0]],n=news(m[2]),b=document.createElement("button");b.type="button";b.className="olr";
+  b.innerHTML='<span class="t"><b>'+m[2]+'</b>'+(o?'<span class="'+(o.dir>0?"u":o.dir<0?"d":"")+'">'+(o.old?"Closed or delayed":o.bias)+'</span><em>'+num(o.px)+'</em><span class="'+(o.ch>=0?"u":"d")+'">'+(o.ch>=0?"+":"")+o.ch.toFixed(2)+'%</span></span><small>'+esc(where(o))+". RSI "+o.rsi+", "+o.mom+"."+(n?"<br>News: "+esc(n.t)+" ("+esc(n.s||"")+")":"")+'</small>':'<span>'+(olBusy?"Analysing…":"Data unavailable")+'</span></span>');
+  b.onclick=function(){openSym(m[0])};box.appendChild(b)});
+ $("olS").textContent=(session()==="Weekend"?"Markets closed for the weekend":session()==="Between sessions"?"Between sessions":session()+" session")+(olAt?" · updated "+new Date(olAt).toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"}):"")}
+function olLoad(force){var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return Promise.resolve();
+ if(olBusy)return olBusy;if(!force&&Date.now()-olAt<12e4)return Promise.resolve();
+ olBusy=Promise.all(OLM.map(function(m){var t;return Promise.race([Promise.all([load(m[0],"H1",300),load(m[0],"D1",120)]),new Promise(function(_,no){t=setTimeout(no,12000)})])
+   .then(function(x){OL[m[0]]=read(x[0],x[1])}).catch(function(){delete OL[m[0]]}).then(function(){clearTimeout(t);olPaint()})}))
+  .then(function(){olBusy=null;olAt=Date.now();olPaint()});olPaint();return olBusy}
+function olText(only){var S0=session(),L=[];
+ OLM.forEach(function(m){if(only&&m[0]!==only)return;var o=OL[m[0]];if(!o){L.push("I can’t get data for "+m[1]+" right now.");return}
+  if(o.old){L.push(m[1]+" is closed or delayed. The last price I have is "+num(o.px)+".");return}
+  L.push(m[1]+" is at "+num(o.px)+", "+(o.ch>=0?"up ":"down ")+Math.abs(o.ch).toFixed(2)+" percent. The technical picture is "+o.bias+", "+where(o)+", and "+o.mom+".")});
+ return(S0==="Weekend"?"Markets are closed for the weekend. ":S0==="Between sessions"?"We are between sessions. ":"The "+S0+" session is under way. ")+L.join(" ")}
+/* browsers may block sound until the first tap, so retry on that tap */
+function sayOutlook(t){var t0=Date.now();if(load_().mute)return;speak(t);
+ setTimeout(function(){if(spokeAt<t0)addEventListener("click",function go(e){removeEventListener("click",go,true);if(!e.target.closest("#olPlay,#ariaBtn,#aria"))speak(t)},true)},1500)}
+function announce(){var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;var k=session();if(k===olSaid||(olSaid&&k==="Between sessions"))return;olSaid=k;
+ olLoad(true).then(function(){var n=load_().name;if(panel.classList.contains("on"))return;
+  pop("<b>"+esc(k==="Weekend"?"Markets are closed":k==="Between sessions"?"Market outlook":k+" session")+(n?", "+esc(n):"")+".</b> Your outlook is on the home screen.");sayOutlook(olText())})}
+window.ariaOutlook=olLoad;
+$("olPlay").onclick=function(){if(mode.speak){stopAll();return}olLoad().then(function(){speak(olText(),1)})};
+setInterval(function(){if(document.hidden||!olSaid)return;announce();if(curPage()==="home")olLoad().then(olPaint)},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&olSaid)announce()});
+
 /* ===== sign-in hook: learn who is using the app and greet them ===== */
 var _ea=typeof enterApp==="function"?enterApp:null;
 if(_ea)enterApp=function(role,info){var r=_ea.apply(this,arguments);try{welcome(info)}catch(e){}return r};
-function welcome(info){var p=load(),sv=info&&(info.name||info.firstName||info.first_name||info.given_name||info.fullName||info.full_name),rg="";
+function welcome(info){var p=load_(),sv=info&&(info.name||info.firstName||info.first_name||info.given_name||info.fullName||info.full_name),rg="";
  try{rg=localStorage.getItem("aria:reg:"+uid())||""}catch(e){}
  var c=cleanName(sv||rg);if(c&&!p.custom)p.name=c;
  if(Date.now()-p.last>18e5)p.visits++;p.last=Date.now();save();paintHome();paint();
  setTimeout(function(){if(panel.classList.contains("on"))return;
   pop(p.name?"<b>Welcome back, "+esc(p.name)+".</b> Tap me if you need anything.":"<b>Hi, I’m Aria.</b> Tap me and tell me your name.")},2600);
- setTimeout(startWake,3000)}
+ setTimeout(startWake,3000);setTimeout(announce,6200)}
 /* remember the name a person registers with, so Aria knows them straight away */
 function regCap(){var e=$("rEmail"),n=$("rName");if(e&&n&&e.value&&n.value){try{localStorage.setItem("aria:reg:"+e.value.trim().toLowerCase(),n.value.trim())}catch(x){}}}
 var br=$("btnR");if(br)br.addEventListener("click",regCap);var re=$("rEmail");if(re)re.addEventListener("keypress",function(e){if(e.key==="Enter")regCap()});
