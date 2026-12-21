@@ -1159,7 +1159,7 @@ async function tick(){
  }catch(e){$('cvw').classList.remove('ld');$('st').textContent='Error: '+e.message}}
 function setRun(v){run=v;clearInterval(timer);$('go').classList.toggle('stop',v);$('go').setAttribute('aria-pressed',v?'true':'false');$('pill').classList.toggle('live',v);$('pill').textContent=v?'Live':'Stopped';
  $('hint').textContent=v?'Running. Tap to stop':'Tap to start live signals';if(v){advice=0;tick();timer=setInterval(tick,S.iv*1000)}}
-$('go').onclick=()=>{try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}setRun(!run);if(run)page('ind')};
+$('go').onclick=()=>{try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}setRun(!run)};
 // scanner
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let scanning=false,autoT=null,notified={},scanForce=false;const HT={M5:'M15',M15:'H1',M30:'H4',H1:'H4',H4:'D1'};
 function ema(a,n){const k=2/(n+1);let e=a[a.length-1];for(let i=a.length-2;i>=0;i--)e=a[i]*k+e*(1-k);return e}
@@ -2736,7 +2736,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.22.1';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.22.2';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
