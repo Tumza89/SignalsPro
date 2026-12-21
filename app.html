@@ -2800,6 +2800,12 @@ var PAIRSX=[];PAIRS.forEach(function(q){PAIRSX.push([q[0].slice(0,3),q[0].slice(
 requestAnimationFrame(frame);mood();
 /* ---------- Aria: a Siri-style voice assistant that remembers each user ---------- */
 (function(){
+/* Android app: WebView has no speech engine, so use the native bridge */
+if(!window.speechSynthesis&&window.AndroidVoice&&AndroidVoice.speak){(function(){var T=[],end=0;
+ window.SpeechSynthesisUtterance=function(t){this.text=t};
+ window.speechSynthesis={getVoices:function(){return[]},cancel:function(){T.forEach(clearTimeout);T=[];end=0;try{AndroidVoice.stopSpeak()}catch(e){}},
+  speak:function(u){AndroidVoice.speak(u.text);end=Math.max(end,Date.now())+u.text.length*72+300;
+   T.push(setTimeout(function(){u.onstart&&u.onstart()},0),setTimeout(function(){u.onend&&u.onend()},end-Date.now()))}}})()}
 var SRC=window.SpeechRecognition||window.webkitSpeechRecognition,SY=window.speechSynthesis;
 var $=function(i){return document.getElementById(i)};
 var SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 4.8 2.7 7 8 8-5.3 1-7.4 3.2-8 8-.6-4.8-2.7-7-8-8 5.3-1 7.4-3.2 8-8z"/><path d="M19 15c.25 1.9 1.1 2.75 3 3.1-1.9.4-2.75 1.2-3 3.1-.25-1.9-1.1-2.7-3-3.1 1.9-.35 2.75-1.2 3-3.1z" opacity=".8"/></svg>';
