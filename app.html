@@ -2779,7 +2779,7 @@ function kzWatch(){try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden
 setInterval(kzWatch,20000);
 function kzBtnUI(){const b=$('kzBtn');if(b)b.textContent='London and New York open alerts: '+(S.kzn===false?'OFF':'ON')}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.22.5';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.22.6';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
