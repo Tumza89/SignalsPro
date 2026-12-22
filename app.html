@@ -672,7 +672,7 @@ body.ar-open{overflow:hidden}
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn red" id="logout">Log out</button>
+<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn ghost" id="kzBtn"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button><button class="btn red" id="logout">Log out</button>
 </div></section>
 
 <footer class="copy">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></footer>
@@ -2027,16 +2027,22 @@ async function memRefresh(manual,silent){
  for(let i=0;i<keys.length;i++){const [sym,tf]=keys[i].split('|');
   try{const d=await load(sym,tf);if(!isFree(sym))addCred();
    groups[keys[i]].forEach(m=>{const was=m.st;memEval(m,d);
-    if(!silent&&was!==m.st&&m.st!=='wait'){const lb=memLabel(m);try{notify(`${m.sym} ${m.side}: ${lb.h}`,'SignalsPro trade update')}catch(e){}}})}
+    if(!silent&&was!==m.st&&m.st!=='wait'){try{const nt=memNote(m,was);notify(nt.b,nt.t)}catch(e){}}})}
   catch(e){}
   memSave();memRender();
   if(i<keys.length-1)await memSleep(S.src==='twelve'&&!isFree(sym)?8000:300)}
  memBusy=false;memAt=Date.now();memSave();memRender()}
+// the words of a trade alert
+function memNote(m,was){const f=v=>Number(v).toFixed(m.dec==null?4:m.dec),nm=m.side+' '+m.sym.replace('/',''),R=memR(m),rs=(R>=0?'+':'−')+Math.abs(R).toFixed(2)+'R';
+ if(was==='wait'&&m.st==='open')return{t:'Signal open: '+nm,b:'Entry reached at '+f(m.e)+'. Stop loss '+f(m.sl)+' · Target 1 '+f(m.t1)+' · Target 2 '+f(m.t2)+'. Now '+rs+'.'};
+ const L={tp1:['Signal update: '+nm,'Target 1 hit at '+f(m.t1)+'. Now '+rs+'.'],tp2:['Signal update: '+nm,'Target 2 hit at '+f(m.t2)+'. +'+(m.r2||0).toFixed(1)+'R.'],sl:['Signal update: '+nm,'Stopped out at '+f(m.sl)+'. −1R.'],tp1sl:['Signal update: '+nm,'Target 1 was hit, then price returned and stopped the trade.'],miss:['Signal update: '+nm,'Price ran to target without reaching the entry. Setup missed.'],open:['Signal open: '+nm,'Entry reached at '+f(m.e)+'. Now '+rs+'.']}[m.st]||['Signal update: '+nm,memLabel(m).h];
+ return{t:L[0],b:L[1]}}
 // text summary for Aria
 function memSummary(){memLoad();return MEM.slice().sort((a,b)=>(memLive(b)-memLive(a))||(b.t0-a.t0)).map(m=>({sym:m.sym,side:m.side,st:m.st,label:memLabel(m).s,head:memLabel(m).h,r:memR(m),e:m.e,px:m.px,dec:m.dec,t0:m.t0}))}
 // open the app: show what was remembered straight away, then bring it up to date
 function memBoot(){MEM=null;memLoad();memRender();setTimeout(()=>memRefresh(false,true),2500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-memLast>5*6e4)memRefresh(false,true)});
+setInterval(()=>{try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden'))||scanning||!window.AndroidBridge)return;memLoad();if(MEM.some(memLive)&&Date.now()-memLast>4*6e4)memRefresh(false,false)}catch(e){}},6e4);
 setInterval(()=>{const pg=document.getElementById('p-scan');if(!document.hidden&&pg&&pg.classList.contains('on')&&Date.now()-memLast>15*6e4)memRefresh(false,false)},6e4);
 
 const _eaMem=enterApp;enterApp=function(){const r=_eaMem.apply(this,arguments);try{memBoot()}catch(e){}return r};
@@ -2212,6 +2218,14 @@ function heroCard(e){
  return `<div class="fcard hero2 ${cls}"><div class="fk" style="letter-spacing:2px">Next up</div><div class="hrow"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient></defs><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp ringp" data-t="${t}" data-w="${win}" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="rc"><span class="cd" data-t="${t}">${fmtCd(t-now)}</span><small>until release</small></div></div><div class="hinfo"><div class="hn">${esc(evName(e))}</div><div class="note" style="margin:3px 0 10px">${new Date(t).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Johannesburg'})} · ${hm(t)} SAST</div>${sig}</div></div></div>`}
 const TRACK=['NFP','CPI','PPI','FOMC','ADP','CLAIMS','JOLTS','RS','GDP','CORE_PCE','ISM_MFG','ISM_SVC','INFO'],CORE=['NFP','CPI','PPI','FOMC'];
 const showEv=e=>TRACK.includes(e.k)&&(CORE.includes(e.k)||e.impact==='High');
+function androidUI(){const B=window.AndroidBridge;if(!B||typeof B.overlayState!=='function')return;
+ const o=$('ovl'),k=$('keepw');if(!o||!k)return;o.style.display=k.style.display='';
+ try{const a=B.overlayState();o.textContent=a===0?'Allow alerts over other apps':a===1?'Alerts over other apps: OFF':'Alerts over other apps: ON';
+  k.textContent=B.watchState()?'Keep checking signals in background: ON':'Keep checking signals in background: OFF'}catch(e){}}
+document.addEventListener('click',e=>{const B=window.AndroidBridge;if(!B||typeof B.overlayState!=='function')return;
+ if(e.target.id==='ovl'){const a=B.overlayState();if(a===0)B.requestOverlay();else B.setOverlay(a===1);setTimeout(androidUI,400)}
+ if(e.target.id==='keepw'){B.setWatch(!B.watchState());setTimeout(androidUI,400)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)androidUI()});setTimeout(androidUI,1500);
 function syncAlarms(){
  if(!window.AndroidBridge||!FD||!FD.events)return;
  const now=Date.now(),out=[];
@@ -2478,7 +2492,7 @@ function refreshNow(){const on=document.querySelector('.page.on'),id=on?on.id:''
  addEventListener('touchstart',e=>{if(e.touches.length===1&&ok(e.target)){y0=e.touches[0].clientY;act=true;pull=0}else act=false},{passive:true});
  addEventListener('touchmove',e=>{if(!act)return;pull=Math.max(0,e.touches[0].clientY-y0);if(window.scrollY>0){act=false;ptr.style.opacity=0;return}ptr.style.opacity=Math.min(1,pull/90);ptr.style.transform=`translate(-50%,${Math.min(pull*.4,44)}px)`},{passive:true});
  addEventListener('touchend',()=>{if(!act)return;act=false;const go=pull>110;ptr.style.opacity='';ptr.style.transform='';if(go){navigator.vibrate&&navigator.vibrate(15);refreshNow()}},{passive:true})})();
-renderCk();renderJournal();if(window.AndroidBridge){try{$('notif').textContent=AndroidBridge.hasPermission()?'Send test alert':'Enable alerts'}catch(e){}}
+renderCk();renderJournal();if(window.AndroidBridge){try{$('notif').textContent=AndroidBridge.hasPermission()?'Send test alert':'Enable alerts'}catch(e){}try{androidUI()}catch(e){}}
 // ---- market hours and trading sessions ----
 const CRY=['BTC','ETH','SOL','XRP','BNB','ADA','DOGE','LTC','DOT','AVAX','LINK','MATIC','POL','TRX','SHIB','BCH','XLM','ATOM','UNI','ETC','NEAR','APT','ARB','OP','SUI','TON','PEPE','FIL','ALGO','XMR'],CRYPTO_DEFAULT=['BTC/USD','ETH/USD','SOL/USD','XRP/USD'];
 function isCrypto(sym){const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(/(USDT|USDC|BUSD)$/.test(u))return true;return CRY.some(c=>u.startsWith(c)&&['','USD','EUR','GBP','JPY','BTC','ETH'].includes(u.slice(c.length)))}
@@ -2748,7 +2762,24 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.22.3';   // keep the same as VERSION in sw.js
+// alerts for the London and New York open signals. They run in the background, not only on the Tools page.
+const KZN=(()=>{try{return JSON.parse(localStorage.getItem('sp_kzn')||'{}')}catch(e){return{}}})();
+function kzSeen(k){if(KZN[k])return true;KZN[k]=Date.now();const ks=Object.keys(KZN);if(ks.length>40)ks.sort((a,b)=>KZN[a]-KZN[b]).slice(0,ks.length-40).forEach(x=>delete KZN[x]);try{localStorage.setItem('sp_kzn',JSON.stringify(KZN))}catch(e){}return false}
+function kzMsg(def,F){const f=v=>v.toFixed(2),L=[];
+ def.syms.forEach(sym=>{const r=KZR[def.id+sym];if(!r||r.err||r.ms!==F.ms||!r.lock)return;const S=r.lock,up=S.dir==='up';
+  if(!S.dir){L.push(sym+': no clear edge, stand aside.');return}
+  L.push(sym+' '+(up?'BUY':'SELL')+' ('+Math.abs(S.score)+'/'+(S.mx||5)+')'+(r.proxy?' · stop '+Math.round(S.rk)+' pts · TP1 '+Math.round(S.rk)+' pts · TP2 '+Math.round(S.rk*2)+' pts':' · entry '+f(S.last)+' · stop '+f(up?S.last-S.rk:S.last+S.rk)+' · TP1 '+f(up?S.last+S.rk:S.last-S.rk)+' · TP2 '+f(up?S.last+2*S.rk:S.last-2*S.rk)))});
+ return L.length?L.join('\n'):null}
+function kzAlert(def,F){const dt=F.ms-Date.now(),tx=kzMsg(def,F);if(!tx)return;
+ if(dt>0){if(!kzSeen('s|'+def.id+'|'+F.ms))notify(tx,def.n+' signal · opens in '+Math.max(1,Math.round(dt/6e4))+' min')}
+ else if(dt>-12e4&&!kzSeen('o|'+def.id+'|'+F.ms))notify(tx,def.n+' signal · OPEN NOW')}
+function kzWatch(){try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden'))||S.kzn===false)return;const now=Date.now(),sd=m=>new Date(m).toLocaleDateString('en-CA',{timeZone:'Africa/Johannesburg'});
+ KZD.forEach(def=>{const F=kzFocus(def,now);if(!F||F.hol||sd(F.ms)!==sd(now))return;const dt=F.ms-now;if(dt>33e4||dt<-12e4)return;   // from 5.5 minutes before to 2 minutes after the open
+  if(!def.busy&&now-(def.last||0)>30e3){def.busy=1;def.last=now;kzFetch(def,F).then(()=>{def.busy=0;kzAlert(def,F)},()=>{def.busy=0})}else kzAlert(def,F)})}catch(e){}}
+setInterval(kzWatch,20000);
+function kzBtnUI(){const b=$('kzBtn');if(b)b.textContent='London and New York open alerts: '+(S.kzn===false?'OFF':'ON')}
+document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
+const APP_VER='2026.12.22.5';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
