@@ -2000,7 +2000,19 @@ function memRender(){
  if(!MEM.length){el.innerHTML='';return}
  const L=MEM.slice().sort((a,b)=>(memLive(b)-memLive(a))||(b.t0-a.t0));
  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px"><div><div style="font-size:15px;font-weight:800">Your signals</div><div class="note" style="margin:2px 0 0" id="scMemSt">${memBusy?'Updating prices…':(memAt?'Prices updated at '+new Date(memAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Saved on this device')}</div></div><div style="display:flex;gap:8px"><button type="button" class="chip" onclick="memRefresh(true)">Refresh</button><button type="button" class="chip" onclick="memClear()">Clear</button></div></div>`+L.map(memCard).join('')}
-function memOpen(sym,strat){if(SCS[sym])scOpen(sym,strat);else openSym(sym)}
+async function scOne(sym,strat){
+ if(scanning){$('scSt').textContent='A scan is running. Open this chart when it finishes.';return}
+ const st=$('scSt');st.textContent='Loading '+sym+' chart…';
+ try{const d=await load(sym,S.stf);if(!isFree(sym))addCred();let hd=null;
+  if(S.htf&&HT[S.stf]){try{const d2=await load(sym,HT[S.stf]);if(!isFree(sym))addCred();hd=htfDir(d2)}catch(_){hd=null}}
+  const ks=[...new Set([strat,...activeStrats()])].filter(k=>STRATS[k]);
+  const rs=ks.map(k=>{OVX=null;try{const r=Object.assign(STRATS[k].fn(sym,d,hd),{strat:k});if(!r.ov&&OVX)r.ov=OVX;return r}catch(err){return noTrade(sym,d,k,'Could not run this strategy')}});
+  const zz=(d.c[0]-d.c[Math.min(48,d.c.length-1)])/((atr7(d.h,d.l,d.c,d.n)[0]||1e-9)*Math.sqrt(Math.min(48,d.c.length-1)||1));rs.forEach(r=>{r.z=zz;if(isFree(sym))r.idx=true});
+  SCS[sym]={d,rs,hd,tf:S.stf,sty:(STYLES[S.style]||{}).n||'',t:Date.now()};
+  scOpen(sym,strat);st.textContent='Showing the scanned chart for '+sym+'.';
+  setTimeout(()=>{const el=$('scChart');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},150)}
+ catch(e){st.textContent='Could not load '+sym+': '+e.message}}
+function memOpen(sym,strat){if(SCS[sym]){scOpen(sym,strat);const el=$('scChart');if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),100)}else scOne(sym,strat)}
 function memClear(){MEM=[];memSave();memRender()}
 const memSleep=ms=>new Promise(r=>setTimeout(r,ms));
 // fetch fresh candles once per symbol and update every remembered trade on it
@@ -2736,7 +2748,7 @@ function kzTick(){const pg=$('p-ta'),el=$('kz');if(!pg||!el||!pg.classList.conta
   html+=`<div class="card kz"><div class="kzh"><span style="font:800 15px Manrope,sans-serif;color:var(--text)">${def.n} · ${def.syms.join(' & ')}</span><span>${day} ${hm} SAST</span></div><div class="kzc" style="color:${dt<=3e5&&dt>0?'var(--wait)':'var(--text)'}">${cd}</div>${rows}</div>`});
  el.innerHTML=html||'<div class="note" style="margin:4px 4px 12px">No session opens right now. The open signals return on the next trading day.</div>'}
 setInterval(kzTick,1000);
-const APP_VER='2026.12.22.2';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.22.3';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
