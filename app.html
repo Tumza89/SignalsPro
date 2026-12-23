@@ -573,11 +573,18 @@ body.ar-open{overflow:hidden}
 <style>
 .mc{position:relative;overflow:hidden;border-radius:18px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 100% 0,var(--accent),transparent 60%),radial-gradient(90% 80% at 0 100%,var(--accent2),transparent 65%),#0b0d16;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .mc-brand{display:flex;align-items:center;gap:10px;font-size:17px}.mc .l3d{color:#fff;text-shadow:none}
-.mc.adm{border:2px solid #f5c542;box-shadow:0 0 22px rgba(245,197,66,.35)}.mc.adm .mc-plan{color:#ffd966}
-.mc.adm .mc-st.on::before,#admBtn::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ee68a;animation:admdot 1.8s ease-out infinite}
-#admBtn::after{margin-left:7px;vertical-align:middle}
+.mc.adm{--accent:#f5cd62;--glow:rgba(245,205,98,.45);padding:22px 18px;border:1px solid #f5cd62;box-shadow:0 0 0 4px #0a0804,0 0 0 5px rgba(245,205,98,.45),0 14px 34px rgba(245,190,60,.28);margin:5px;
+background:repeating-radial-gradient(circle at 105% -10%,transparent 0 13px,rgba(245,205,98,.13) 13px 14px),linear-gradient(140deg,#2b2109,#0a0804 45%,#000 70%,#241b07)}
+.mc.adm::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,232,160,.2) 50%,transparent 60%) 200% 0/250% 100%;animation:admfoil 6s ease-in-out infinite}
+.mc.adm .mc-plan{font-size:31px;background:linear-gradient(180deg,#fff3c4,#f5cd62 50%,#a8781c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#acct .mc-plan small{color:#cdbb8a;-webkit-text-fill-color:#cdbb8a;font-weight:600;letter-spacing:0}
+.mc.adm .mc-av{border-color:#f5cd62;color:#f5cd62}.mc.adm .mc-copy,.mc.adm .mc-st{border:1px solid rgba(245,205,98,.5);color:#ffe9a8;background:#000}
+#acct.adm .mc-row{border-color:rgba(245,205,98,.3)}#acct .btn.ad-open{margin-top:14px;background:linear-gradient(100deg,#a8781c,#ffe08a 50%,#b8871f);color:#1a1202;box-shadow:0 8px 24px rgba(245,190,60,.3)}
+.mc.adm .mc-st.on::before,#admBtn::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ee68a;animation:admdot 1.8s ease-out infinite}
+#admBtn{position:relative}#admBtn::after{position:absolute;top:10px;right:10px}
 @keyframes admdot{0%{box-shadow:0 0 0 0 rgba(62,230,138,.8)}100%{box-shadow:0 0 0 9px rgba(62,230,138,0)}}
-@media (prefers-reduced-motion:reduce){.mc.adm .mc-st.on::before,#admBtn::after{animation:none}}
+@keyframes admfoil{0%,55%{background-position:200% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.mc.adm::after,.mc.adm .mc-st.on::before,#admBtn::after{animation:none}}
 .mc.out{filter:grayscale(.85)}.mc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
 .mc-st{padding:5px 11px;border-radius:20px;background:rgba(0,0,0,.45);font-size:12px}.mc-st::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#999}.mc-st.on::before{background:#3ee68a;box-shadow:0 0 8px #3ee68a}
 .mc-plan{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:30px 0 16px}.mc-id{display:flex;align-items:center;gap:10px}
@@ -765,12 +772,14 @@ function renderAcct(){
   d=ms>0?Math.floor(ms/864e5):0,h=ms>0?Math.floor(ms/36e5)%24:0,m=ms>0?Math.floor(ms/6e4)%60:0,
   al=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted'),
   box=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`;
- el.innerHTML=`<div class="mc${out?' out':''}${a.role==='admin'?' adm':''}"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${st==='Active'?' on':''}">${esc(st)}</span></div>
- <div class="mc-plan">${esc(rows[1][1])}</div>
+ const adm=a.role==='admin';$('acct').classList.toggle('adm',adm);
+ el.innerHTML=`<div class="mc${out?' out':''}${a.role==='admin'?' adm':''}"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${adm||st==='Active'?' on':''}">${adm?'Active now':esc(st)}</span></div>
+ <div class="mc-plan">${adm?'Administrator<small>Full control of SignalsPro</small>':esc(rows[1][1])}</div>
  <div class="mc-id"><span class="mc-av" aria-hidden="true">${esc((EM||'?').charAt(0).toUpperCase())}</span><span class="mc-em">${esc(EM||'—')}</span><button type="button" class="mc-copy">Copy</button></div></div>
  ${ms!=null?`<div class="mc-cap">${out?'Access has ended':'Time left on your access'}</div><div class="mc-time">${box(d,'days')}${box(h,'hours')}${box(m,'minutes')}</div>`:''}
  <div class="mc-row"><span>Access until</span><b>${known&&!a.expires?'No expiry date':esc(until)}</b></div>
- <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>`;
+ <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>${adm?'<button type="button" class="btn ad-open">Open admin panel</button>':''}`;
+ if(adm)el.querySelector('.ad-open').onclick=()=>$('admBtn').click();
  try{if(!MCL){const d=document.createElement('div');d.className='l3d';d.style.setProperty('--s','52px');mk3d(d);MCL=d}el.querySelector('.mc-logo').replaceWith(MCL)}catch(e){}
  el.querySelector('.mc-copy').onclick=e=>{const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
 setInterval(()=>{if(EM&&!document.hidden)renderAcct()},60000);
@@ -2823,7 +2832,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.7';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.8';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
