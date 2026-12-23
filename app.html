@@ -570,6 +570,20 @@ body.ar-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.ar-orb,.ar-orb.listen,.ar-orb.speak,.ar-orb.think{animation:none}}
 @media(max-width:400px){header .pill{padding:5px 9px;font-size:10px}header>div:nth-child(2){gap:7px!important}}
 </style>
+<style>
+.mc{position:relative;overflow:hidden;border-radius:18px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 100% 0,var(--accent),transparent 60%),radial-gradient(90% 80% at 0 100%,var(--accent2),transparent 65%),#0b0d16;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mc.out{filter:grayscale(.85)}.mc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.mc-st{padding:5px 11px;border-radius:20px;background:rgba(0,0,0,.45);font-size:12px}.mc-st::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#999}.mc-st.on::before{background:#3ee68a;box-shadow:0 0 8px #3ee68a}
+.mc-plan{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:30px 0 16px}.mc-id{display:flex;align-items:center;gap:10px}
+.mc-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid rgba(255,255,255,.7)}.mc-em{flex:1;min-width:0;font-size:13px;word-break:break-all}
+.mc-copy{flex:none;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);cursor:pointer}
+.mc-cap{font-size:13px;color:var(--t2);margin:18px 0 8px}.mc-time{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.mc-time div{text-align:center;padding:12px 4px;border-radius:14px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.08)}.mc-time b{display:block;font:700 28px/1.1 var(--mono)}.mc-time small{font-size:11px;color:var(--t2)}
+.mc-row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;font-size:13px;border-bottom:1px solid rgba(var(--w),.08)}.mc-row span{color:var(--t2)}#logout{margin-top:14px}
+.swrow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;margin-top:6px;background:none;border:0;border-top:1px solid rgba(var(--w),.08);color:var(--text);font-family:inherit;font-weight:600;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.swrow::after{content:'';flex:none;width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 10px,transparent 11px) var(--mid)}
+.swrow[aria-checked=true]::after{background:radial-gradient(circle at 32px 14px,#fff 10px,transparent 11px) var(--accent)}
+</style>
 </head>
 <body>
 
@@ -667,13 +681,12 @@ body.ar-open{overflow:hidden}
 <div class="lay" id="scLay"></div><div class="lg" id="scLg"></div><div id="scAn"></div></div>
 <div id="scMem"></div><div id="scStr"></div><div id="scList"></div></section>
 
-<section class="page" id="p-set"><div class="card" id="acct"><div class="fk">Your account</div><div id="acctRows" style="margin-top:6px"></div></div><div class="card">
+<section class="page" id="p-set"><div class="card" id="acct"><div id="acctRows"></div><button class="btn ghost" id="logout">Log out</button></div><div class="card">
 <div id="gBox"><input type="hidden" id="src" value="twelve">
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn ghost" id="kzBtn"></button><button class="btn ghost" id="pzBtn" style="display:none"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button><button class="btn red" id="logout">Log out</button>
-</div></section>
+<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="swrow" role="switch" id="kzBtn"></button><button class="swrow" role="switch" id="pzBtn" style="display:none"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button></div></section>
 
 <footer class="copy">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></footer>
 <nav id="nav"><i id="navInd"></i>
@@ -741,7 +754,19 @@ function renderAcct(){
   until=a.expires===undefined?'—':a.expires?new Date(a.expires+'T12:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'No expiry date',
   left=a.expires?Math.ceil((new Date(a.expires+'T23:59:00+02:00')-Date.now())/864e5):null,
   rows=[['Email',EM||'—'],['Plan',a.role==='admin'?'Admin':'Lifetime plan'],['Status',a.status===undefined?'—':cap(a.status)],['Access until',until+(left!=null&&left>=0?' ('+left+(left===1?' day':' days')+' left)':left!=null?' (expired)':'')]];
- const el=$('acctRows');if(el)el.innerHTML=rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid rgba(var(--w),.08)"><span class="note" style="margin:0">${r[0]}</span><b style="font-size:14px;text-align:right;word-break:break-all">${esc(r[1])}</b></div>`).join('')}
+ const el=$('acctRows');if(!el)return;
+ const known=a.expires!==undefined,ms=a.expires?new Date(a.expires+'T23:59:00+02:00')-Date.now():null,out=ms!=null&&ms<0,st=out?'Expired':rows[2][1],
+  d=ms>0?Math.floor(ms/864e5):0,h=ms>0?Math.floor(ms/36e5)%24:0,m=ms>0?Math.floor(ms/6e4)%60:0,
+  al=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted'),
+  box=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`;
+ el.innerHTML=`<div class="mc${out?' out':''}"><div class="mc-top"><span>SignalsPro</span><span class="mc-st${st==='Active'?' on':''}">${esc(st)}</span></div>
+ <div class="mc-plan">${esc(rows[1][1])}</div>
+ <div class="mc-id"><span class="mc-av" aria-hidden="true">${esc((EM||'?').charAt(0).toUpperCase())}</span><span class="mc-em">${esc(EM||'—')}</span><button type="button" class="mc-copy">Copy</button></div></div>
+ ${ms!=null?`<div class="mc-cap">${out?'Access has ended':'Time left on your access'}</div><div class="mc-time">${box(d,'days')}${box(h,'hours')}${box(m,'minutes')}</div>`:''}
+ <div class="mc-row"><span>Access until</span><b>${known&&!a.expires?'No expiry date':esc(until)}</b></div>
+ <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>`;
+ el.querySelector('.mc-copy').onclick=e=>{const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
+setInterval(()=>{if(EM&&!document.hidden)renderAcct()},60000);
 function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();window.ariaOutlook&&ariaOutlook()}
 // restores a saved session (on load and every 15 minutes)
 async function check(email,silent){
@@ -2495,7 +2520,7 @@ function refreshNow(){const on=document.querySelector('.page.on'),id=on?on.id:''
  addEventListener('touchstart',e=>{if(e.touches.length===1&&ok(e.target)){y0=e.touches[0].clientY;act=true;pull=0}else act=false},{passive:true});
  addEventListener('touchmove',e=>{if(!act)return;pull=Math.max(0,e.touches[0].clientY-y0);if(window.scrollY>0){act=false;ptr.style.opacity=0;return}ptr.style.opacity=Math.min(1,pull/90);ptr.style.transform=`translate(-50%,${Math.min(pull*.4,44)}px)`},{passive:true});
  addEventListener('touchend',()=>{if(!act)return;act=false;const go=pull>110;ptr.style.opacity='';ptr.style.transform='';if(go){navigator.vibrate&&navigator.vibrate(15);refreshNow()}},{passive:true})})();
-renderCk();renderJournal();if(window.AndroidBridge){try{$('notif').textContent=AndroidBridge.hasPermission()?'Send test alert':'Enable alerts'}catch(e){}try{androidUI()}catch(e){}}
+renderCk();renderJournal();if(window.AndroidBridge){try{$('notif').style.display=AndroidBridge.hasPermission()?'none':''}catch(e){}try{androidUI()}catch(e){}}
 // ---- market hours and trading sessions ----
 const CRY=['BTC','ETH','SOL','XRP','BNB','ADA','DOGE','LTC','DOT','AVAX','LINK','MATIC','POL','TRX','SHIB','BCH','XLM','ATOM','UNI','ETC','NEAR','APT','ARB','OP','SUI','TON','PEPE','FIL','ALGO','XMR'],CRYPTO_DEFAULT=['BTC/USD','ETH/USD','SOL/USD','XRP/USD'];
 function isCrypto(sym){const u=String(sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(/(USDT|USDC|BUSD)$/.test(u))return true;return CRY.some(c=>u.startsWith(c)&&['','USD','EUR','GBP','JPY','BTC','ETH'].includes(u.slice(c.length)))}
@@ -2646,11 +2671,11 @@ hlPaint();hlLoad();setInterval(()=>hlLoad(),30000);
 S.src='twelve';$('src').value='twelve';$('key').value=S.key;$('iv').value=S.iv;$('tz').value=S.tz;
 $('save').onclick=()=>{S.src=$('src').value;S.key=$('key').value.trim();S.iv=+$('iv').value;S.tz=$('tz').value;mkFmt();save();renderCk();if(run)setRun(true);$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save settings',1200)};
 $('logout').onclick=()=>{ROLE='user';synUI();ADMPIN='';$('admBtn').style.display='none';if(run)setRun(false);try{localStorage.removeItem('sp_em')}catch(e){}EM='';$('emailIn').value='';$('who').textContent='Premium zone indicator';showLock('')};
+function notifUI(){let on=false;try{on=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted')}catch(e){}$('notif').style.display=on?'none':'';renderAcct()}
 $('notif').onclick=()=>{
- if(window.AndroidBridge){try{
-  if(!AndroidBridge.hasPermission()){AndroidBridge.requestPermission();setTimeout(()=>{$('notif').textContent=AndroidBridge.hasPermission()?'Send test alert':'Alerts blocked';renderCk()},2500);return}
-  AndroidBridge.ensureExact();AndroidBridge.test();syncAlarms();$('notif').textContent='Test sent: close the app and wait 1 min';setTimeout(()=>{$('notif').textContent='Send test alert'},6000)}catch(e){}return}
- window.Notification?Notification.requestPermission().then(p=>{$('notif').textContent=p==='granted'?'Alerts on':'Alerts blocked';renderCk()}):$('notif').textContent='Not supported'};
+ if(window.AndroidBridge){try{AndroidBridge.requestPermission();setTimeout(()=>{if(AndroidBridge.hasPermission()){AndroidBridge.ensureExact();syncAlarms()}else $('notif').textContent='Alerts blocked';notifUI();renderCk()},2500)}catch(e){}return}
+ window.Notification?Notification.requestPermission().then(p=>{if(p!=='granted')$('notif').textContent='Alerts blocked';notifUI();renderCk()}):$('notif').textContent='Not supported'};
+setTimeout(notifUI,800);
 
 
 
@@ -2785,14 +2810,15 @@ const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 function pausedNote(hide){try{
  const lk=$('lock');if(!IOS||(lk&&!lk.classList.contains('hidden'))||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||!navigator.serviceWorker)return;
  if(hide){if(S.pz===false||!window.Notification||Notification.permission!=='granted')return;
-  navigator.serviceWorker.ready.then(r=>r.showNotification('SignalsPro paused',{body:'Signal alerts pause while the app is closed. Open SignalsPro to resume.',icon:'icon-192.png',tag:'sp-paused'}))}
+  const day=new Date().toDateString();try{if(localStorage.getItem('sp_pzDay')===day)return;localStorage.setItem('sp_pzDay',day)}catch(e){}
+  navigator.serviceWorker.ready.then(r=>r.showNotification('⏸️ SignalsPro paused',{body:'Signal alerts pause while the app is closed. Open SignalsPro to resume.',icon:'icon-192.png',tag:'sp-paused'}))}
  else navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'sp-paused'}).then(l=>l.forEach(n=>n.close())))}catch(e){}}
-document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pagehide',()=>pausedNote(true));addEventListener('pageshow',()=>pausedNote(false));
-function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.textContent='Tell me when alerts pause: '+(S.pz===false?'OFF':'ON')}
+document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
+function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.textContent='Daily reminder when alerts pause';b.setAttribute('aria-checked',S.pz!==false)}
 document.addEventListener('click',e=>{if(e.target.id==='pzBtn'){S.pz=S.pz===false;save();pzBtnUI()}});setTimeout(pzBtnUI,800);
-function kzBtnUI(){const b=$('kzBtn');if(b)b.textContent='London and New York open alerts: '+(S.kzn===false?'OFF':'ON')}
+function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.22.9';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.2';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
