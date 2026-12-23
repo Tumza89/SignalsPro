@@ -588,6 +588,7 @@ box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),inset 0 0 0 5px rgba(0,0,0,.25)
 .mc{position:relative}.mc-tap{position:absolute;z-index:3;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:mctap .6s ease-out forwards}
 @keyframes mctap{to{transform:scale(5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mc-tap{display:none}}
+.mc-f .mc-em{display:block;background:none;border:0;padding:4px 0;color:inherit;text-align:left;cursor:pointer}.mc-hint{display:block;font-size:9px;opacity:.7}
 .mc-stripe{flex:none;height:34px;margin:-2px -16px 6px;background:#08090b}.mc-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(128,128,128,.4)}
 .mc-copy{margin-top:auto;align-self:flex-end;border:1px solid currentColor;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;color:inherit;background:none;cursor:pointer}
 #logout{margin-top:14px}
@@ -764,30 +765,31 @@ function showLock(m){if(run)setRun(false);cnxT.forEach(clearTimeout);$('welcome'
   const a=document.createElement('a');a.href='tel:+27847913605';a.textContent='+27 84 791 3605';a.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(a);s.append(' · ');
   const w=document.createElement('a');w.href='https://wa.me/27847913605';w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';w.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(w);e.append(s)}
  e.style.display=m?'block':'none';$('hlp').style.display=m?'none':'block';$('btnU').disabled=false;lStep()}
-let ACC={},MCL=null,MCF=false;
+let ACC={},MCL=null,MCF=false,MCR=false;
+function mcMail(){const e=EM||'—';if(MCR||!EM)return e;const i=e.indexOf('@');return e.slice(0,2)+'******'+(i>0?e.slice(i):'')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&MCR){MCR=false;renderAcct()}});
 function renderAcct(){
  const a=ACC||{},cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):'—',
   until=a.expires===undefined?'—':a.expires?new Date(a.expires+'T12:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'No expiry date',
   left=a.expires?Math.ceil((new Date(a.expires+'T23:59:00+02:00')-Date.now())/864e5):null,
   rows=[['Email',EM||'—'],['Plan',a.role==='admin'?'Admin':'Lifetime plan'],['Status',a.status===undefined?'—':cap(a.status)],['Access until',until+(left!=null&&left>=0?' ('+left+(left===1?' day':' days')+' left)':left!=null?' (expired)':'')]];
  const el=$('acctRows');if(!el)return;
- const known=a.expires!==undefined,ms=a.expires?new Date(a.expires+'T23:59:00+02:00')-Date.now():null,out=ms!=null&&ms<0,st=out?'Expired':rows[2][1],
+ const known=a.expires!==undefined,ms=a.expires?new Date(a.expires+'T23:59:00+02:00')-Date.now():null,out=ms!=null&&ms<0,st=rows[2][1],
   d=ms>0?Math.floor(ms/864e5):0,h=ms>0?Math.floor(ms/36e5)%24:0,m=ms>0?Math.floor(ms/6e4)%60:0,
   al=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted'),
   box=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`;
 const adm=a.role==='admin';
- const left2=ms==null?(known?'No expiry date':'—'):out?'Access has ended':`${d}d ${h}h ${m}m`;
- el.innerHTML=`<div class="mc${adm?' adm':''}${out?' out':''}${MCF?' flip':''}" role="button" tabindex="0" aria-label="Flip membership card"><div class="mc-in">
+ el.innerHTML=`<div class="mc${adm?' adm':''}${MCF?' flip':''}" role="button" tabindex="0" aria-label="Flip membership card"><div class="mc-in">
  <div class="mc-f"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${adm||st==='Active'?' on':''}">${adm?'Admin':esc(st)}</span></div>
- <div class="mc-pay"><i class="mc-chip"></i><svg class="mc-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9q2 3 0 6M10 6.5q4 5.5 0 11M15 4q6 8 0 16"/></svg></div><div><div class="mc-em">${esc(EM||'—')}</div><div class="mc-plan"><span>${adm?'':esc(rows[1][1])}</span>${a.expires?`<span class="mc-thru">VALID THRU <b>${esc(a.expires.slice(5,7)+'/'+a.expires.slice(2,4))}</b></span>`:''}</div></div></div>
+ <div class="mc-pay"><i class="mc-chip"></i><svg class="mc-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9q2 3 0 6M10 6.5q4 5.5 0 11M15 4q6 8 0 16"/></svg></div><div><button type="button" class="mc-em" aria-label="Show or hide email">${esc(mcMail())}</button><small class="mc-hint">${MCR?'Tap email to hide':'Tap email to reveal'}</small><div class="mc-plan"><span>${adm?'':'Lifetime plan'}</span><span class="mc-thru">VALID THRU <b>∞</b></span></div></div></div>
  <div class="mc-b"><i class="mc-stripe"></i>
- <div class="mc-row"><span>Access until</span><b>${known&&!a.expires?'No expiry date':esc(until)}</b></div>
- <div class="mc-row"><span>Time left</span><b>${left2}</b></div>
+ <div class="mc-row"><span>Plan</span><b>Lifetime</b></div>
  <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>
  <button type="button" class="mc-copy">Copy email</button></div></div></div>`;
  try{if(!MCL){const x=document.createElement('div');x.className='l3d';x.style.setProperty('--s','42px');mk3d(x);x.addEventListener('click',e=>e.stopPropagation());MCL=x}el.querySelector('.mc-logo').replaceWith(MCL)}catch(e){}
  const c=el.querySelector('.mc'),flip=()=>{MCF=c.classList.toggle('flip')};c.onclick=e=>{const r=c.getBoundingClientRect(),w=document.createElement('i');w.className='mc-tap';w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';c.appendChild(w);setTimeout(()=>w.remove(),600);setTimeout(flip,160)};
  c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}};
+ el.querySelector('.mc-em').onclick=e=>{e.stopPropagation();MCR=!MCR;e.currentTarget.textContent=mcMail();el.querySelector('.mc-hint').textContent=MCR?'Tap email to hide':'Tap email to reveal'};
  el.querySelector('.mc-copy').onclick=e=>{e.stopPropagation();const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
 setInterval(()=>{if(EM&&!document.hidden)renderAcct()},60000);
 function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();window.ariaOutlook&&ariaOutlook()}
@@ -2839,7 +2841,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.11';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.12';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
