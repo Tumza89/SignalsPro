@@ -1118,7 +1118,8 @@ function fire(type,price,p){
  const t=new Date(),f=v=>v.toFixed(D.dec),pl=p?{e:f(p.e),sl:f(p.sl),t1:f(p.t1),t2:f(p.t2)}:null,msg=`${S.sym} ${S.tf} ${type}`+(pl?` · Entry ${pl.e} SL ${pl.sl} TP1 ${pl.t1} TP2 ${pl.t2}`:'');
  logSig({src:'zone',sym:S.sym,tf:S.tf,type,price:price.toFixed(D.dec),pl});
  beep();navigator.vibrate&&navigator.vibrate([200,100,200]);
- if(window.AndroidBridge){try{AndroidBridge.notify('SignalsPro',msg)}catch(e){}}else if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('SignalsPro',{body:msg,icon:'icon-192.png'})).catch(()=>{});}
+ const ttl='Indicator signal: '+type+' '+S.sym.replace('/',''),body=`${S.tf}`+(pl?` · Entry ${pl.e} · SL ${pl.sl} · TP1 ${pl.t1} · TP2 ${pl.t2}`:'');
+ if(window.AndroidBridge){try{AndroidBridge.notify(ttl,body)}catch(e){}}else if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(ttl,{body,icon:'icon-192.png',tag:'sp-ind-'+type})).catch(()=>{});}
 // main loop
 // live prices: Deriv-sourced symbols (synthetics, DAX, gold, silver) stream every tick into the last candle
 const LIVE={code:null,raf:0,rt:0};
@@ -1158,7 +1159,9 @@ async function tick(){
   if(!animateTick(prevD,D))draw();$('cvw').classList.remove('ld');liveSync()
  }catch(e){$('cvw').classList.remove('ld');$('st').textContent='Error: '+e.message}}
 function setRun(v){run=v;clearInterval(timer);$('go').classList.toggle('stop',v);$('go').setAttribute('aria-pressed',v?'true':'false');$('pill').classList.toggle('live',v);$('pill').textContent=v?'Live':'Stopped';
- $('hint').textContent=v?'Running. Tap to stop':'Tap to start live signals';if(v){advice=0;tick();timer=setInterval(tick,S.iv*1000)}}
+ $('hint').textContent=v?'Running. Tap to stop':'Tap to start live signals';if(window.AndroidBridge){S.run=v;try{save()}catch(e){}}
+ if(v){advice=0;tick();timer=setInterval(tick,S.iv*1000);try{if(window.AndroidBridge&&typeof AndroidBridge.watchState==='function'&&!AndroidBridge.watchState())$('hint').textContent='Running. For alerts when you leave the app, turn on background checking in Settings'}catch(e){}}}
+if(window.AndroidBridge){const rs=setInterval(()=>{const lk=$('lock');if(lk&&lk.classList.contains('hidden')){clearInterval(rs);if(S.run&&!run)setRun(true)}},1500)}
 $('go').onclick=()=>{try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}setRun(!run)};
 // scanner
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let scanning=false,autoT=null,notified={},scanForce=false;const HT={M5:'M15',M15:'H1',M30:'H4',H1:'H4',H4:'D1'};
@@ -2789,7 +2792,7 @@ function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.te
 document.addEventListener('click',e=>{if(e.target.id==='pzBtn'){S.pz=S.pz===false;save();pzBtnUI()}});setTimeout(pzBtnUI,800);
 function kzBtnUI(){const b=$('kzBtn');if(b)b.textContent='London and New York open alerts: '+(S.kzn===false?'OFF':'ON')}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.22.8';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.22.9';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
