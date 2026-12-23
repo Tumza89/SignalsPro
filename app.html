@@ -571,27 +571,25 @@ body.ar-open{overflow:hidden}
 @media(max-width:400px){header .pill{padding:5px 9px;font-size:10px}header>div:nth-child(2){gap:7px!important}}
 </style>
 <style>
-.mc{position:relative;overflow:hidden;border-radius:18px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 100% 0,var(--accent),transparent 60%),radial-gradient(90% 80% at 0 100%,var(--accent2),transparent 65%),#0b0d16;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.mc-brand{display:flex;align-items:center;gap:10px;font-size:17px}.mc .l3d{color:#fff;text-shadow:none}
-.mc.adm{--accent:#f5cd62;--glow:rgba(245,205,98,.45);padding:22px 18px;border:1px solid #f5cd62;box-shadow:0 0 0 4px #0a0804,0 0 0 5px rgba(245,205,98,.45),0 14px 34px rgba(245,190,60,.28);margin:5px;
-background:repeating-radial-gradient(circle at 105% -10%,transparent 0 13px,rgba(245,205,98,.13) 13px 14px),linear-gradient(140deg,#2b2109,#0a0804 45%,#000 70%,#241b07)}
-.mc.adm::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,232,160,.2) 50%,transparent 60%) 200% 0/250% 100%;animation:admfoil 6s ease-in-out infinite}
-.mc-gap{height:44px}
-.mc.adm .mc-av{border-color:#f5cd62;color:#f5cd62}.mc.adm .mc-copy,.mc.adm .mc-st{border:1px solid rgba(245,205,98,.5);color:#ffe9a8;background:#000}
-#acct.adm .mc-row{border-color:rgba(245,205,98,.3)}
+.mc{perspective:1100px;cursor:pointer;margin:6px 0;-webkit-tap-highlight-color:transparent}
+.mc-in{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.8,.3,1)}.mc.flip .mc-in{transform:rotateY(180deg)}
+.mc-f,.mc-b{grid-area:1/1;min-width:0;min-height:212px;aspect-ratio:1.586;box-sizing:border-box;position:relative;overflow:hidden;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;-webkit-backface-visibility:hidden;backface-visibility:hidden;color:#10141c;border:1px solid #fff;
+box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),inset 0 0 0 5px rgba(0,0,0,.25);background:repeating-radial-gradient(circle at 50% 50%,transparent 0 6px,rgba(0,0,0,.05) 6px 7px),linear-gradient(135deg,#eef1f5,#a9b0bb 40%,#e4e8ee 60%,#8f97a4)}
+.mc-b{transform:rotateY(180deg);justify-content:flex-start}.mc.out .mc-f,.mc.out .mc-b{filter:grayscale(1) brightness(.7)}
+.mc.adm .mc-f,.mc.adm .mc-b{color:#ffe9a8;border-color:#f5cd62;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 6px,rgba(245,205,98,.1) 6px 7px),linear-gradient(135deg,#2b2109,#0a0804 45%,#000 70%,#2b2008)}
+.mc.adm{--accent:#f5cd62}.mc.adm .mc-f::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,232,160,.2) 50%,transparent 60%) 200% 0/250% 100%;animation:admfoil 6s ease-in-out infinite}
+.mc-top{display:flex;justify-content:space-between;align-items:center}.mc-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:2px;text-transform:uppercase}.mc .l3d{color:inherit;text-shadow:none}
+.mc-st{font-size:12px;font-weight:800;white-space:nowrap}.mc-st::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#777}.mc-st.on::before{background:#19b866}
+.mc-chip{width:44px;height:33px;border-radius:7px;background:linear-gradient(90deg,transparent 32%,#7a5a14 32% 34%,transparent 34% 66%,#7a5a14 66% 68%,transparent 68%),linear-gradient(transparent 48%,#7a5a14 48% 52%,transparent 52%),linear-gradient(135deg,#ffe9a0,#c89a35)}
+.mc-em{font:700 14px var(--mono);letter-spacing:1px;text-transform:uppercase;word-break:break-all}.mc-plan{font-size:11px;font-weight:700;margin-top:4px;min-height:14px}
+.mc-stripe{flex:none;height:34px;margin:-2px -16px 6px;background:#08090b}.mc-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(128,128,128,.4)}
+.mc-copy{margin-top:auto;align-self:flex-end;border:1px solid currentColor;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;color:inherit;background:none;cursor:pointer}
+#logout{margin-top:14px}
 .mc.adm .mc-st.on::before,#admBtn::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ee68a;animation:admdot 1.8s ease-out infinite}
 #admBtn{position:relative}#admBtn::after{position:absolute;top:10px;right:10px}
 @keyframes admdot{0%{box-shadow:0 0 0 0 rgba(62,230,138,.8)}100%{box-shadow:0 0 0 9px rgba(62,230,138,0)}}
 @keyframes admfoil{0%,55%{background-position:200% 0}100%{background-position:-100% 0}}
-@media (prefers-reduced-motion:reduce){.mc.adm::after,.mc.adm .mc-st.on::before,#admBtn::after{animation:none}}
-.mc.out{filter:grayscale(.85)}.mc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
-.mc-st{padding:5px 11px;border-radius:20px;background:rgba(0,0,0,.45);font-size:12px}.mc-st::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#999}.mc-st.on::before{background:#3ee68a;box-shadow:0 0 8px #3ee68a}
-.mc-plan{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:30px 0 16px}.mc-id{display:flex;align-items:center;gap:10px}
-.mc-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid rgba(255,255,255,.7)}.mc-em{flex:1;min-width:0;font-size:13px;word-break:break-all}
-.mc-copy{flex:none;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);cursor:pointer}
-.mc-cap{font-size:13px;color:var(--t2);margin:18px 0 8px}.mc-time{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-.mc-time div{text-align:center;padding:12px 4px;border-radius:14px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.08)}.mc-time b{display:block;font:700 28px/1.1 var(--mono)}.mc-time small{font-size:11px;color:var(--t2)}
-.mc-row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;font-size:13px;border-bottom:1px solid rgba(var(--w),.08)}.mc-row span{color:var(--t2)}#logout{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.mc-in{transition:none}.mc.adm .mc-f::after,.mc.adm .mc-st.on::before,#admBtn::after{animation:none}}
 .swrow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;margin-top:6px;background:none;border:0;border-top:1px solid rgba(var(--w),.08);color:var(--text);font-family:inherit;font-weight:600;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
 .swrow::after{content:'';flex:none;width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 10px,transparent 11px) var(--mid)}
 .swrow[aria-checked=true]::after{background:radial-gradient(circle at 32px 14px,#fff 10px,transparent 11px) var(--accent)}
@@ -760,7 +758,7 @@ function showLock(m){if(run)setRun(false);cnxT.forEach(clearTimeout);$('welcome'
   const a=document.createElement('a');a.href='tel:+27847913605';a.textContent='+27 84 791 3605';a.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(a);s.append(' · ');
   const w=document.createElement('a');w.href='https://wa.me/27847913605';w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';w.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(w);e.append(s)}
  e.style.display=m?'block':'none';$('hlp').style.display=m?'none':'block';$('btnU').disabled=false;lStep()}
-let ACC={},MCL=null;
+let ACC={},MCL=null,MCF=false;
 function renderAcct(){
  const a=ACC||{},cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):'—',
   until=a.expires===undefined?'—':a.expires?new Date(a.expires+'T12:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'No expiry date',
@@ -771,15 +769,20 @@ function renderAcct(){
   d=ms>0?Math.floor(ms/864e5):0,h=ms>0?Math.floor(ms/36e5)%24:0,m=ms>0?Math.floor(ms/6e4)%60:0,
   al=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted'),
   box=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`;
- const adm=a.role==='admin';$('acct').classList.toggle('adm',adm);
- el.innerHTML=`<div class="mc${out?' out':''}${a.role==='admin'?' adm':''}"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${adm||st==='Active'?' on':''}">${adm?'Admin':esc(st)}</span></div>
- ${adm?'<div class="mc-gap"></div>':`<div class="mc-plan">${esc(rows[1][1])}</div>`}
- <div class="mc-id"><span class="mc-av" aria-hidden="true">${esc((EM||'?').charAt(0).toUpperCase())}</span><span class="mc-em">${esc(EM||'—')}</span><button type="button" class="mc-copy">Copy</button></div></div>
- ${ms!=null?`<div class="mc-cap">${out?'Access has ended':'Time left on your access'}</div><div class="mc-time">${box(d,'days')}${box(h,'hours')}${box(m,'minutes')}</div>`:''}
+const adm=a.role==='admin';
+ const left2=ms==null?(known?'No expiry date':'—'):out?'Access has ended':`${d}d ${h}h ${m}m`;
+ el.innerHTML=`<div class="mc${adm?' adm':''}${out?' out':''}${MCF?' flip':''}" role="button" tabindex="0" aria-label="Flip membership card"><div class="mc-in">
+ <div class="mc-f"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${adm||st==='Active'?' on':''}">${adm?'Admin':esc(st)}</span></div>
+ <i class="mc-chip"></i><div><div class="mc-em">${esc(EM||'—')}</div><div class="mc-plan">${adm?'':esc(rows[1][1])}</div></div></div>
+ <div class="mc-b"><i class="mc-stripe"></i>
  <div class="mc-row"><span>Access until</span><b>${known&&!a.expires?'No expiry date':esc(until)}</b></div>
- <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>`;
- try{if(!MCL){const d=document.createElement('div');d.className='l3d';d.style.setProperty('--s','52px');mk3d(d);MCL=d}el.querySelector('.mc-logo').replaceWith(MCL)}catch(e){}
- el.querySelector('.mc-copy').onclick=e=>{const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
+ <div class="mc-row"><span>Time left</span><b>${left2}</b></div>
+ <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>
+ <button type="button" class="mc-copy">Copy email</button></div></div></div>`;
+ try{if(!MCL){const x=document.createElement('div');x.className='l3d';x.style.setProperty('--s','42px');mk3d(x);x.addEventListener('click',e=>e.stopPropagation());MCL=x}el.querySelector('.mc-logo').replaceWith(MCL)}catch(e){}
+ const c=el.querySelector('.mc'),flip=()=>{MCF=c.classList.toggle('flip')};c.onclick=flip;
+ c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}};
+ el.querySelector('.mc-copy').onclick=e=>{e.stopPropagation();const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
 setInterval(()=>{if(EM&&!document.hidden)renderAcct()},60000);
 function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();window.ariaOutlook&&ariaOutlook()}
 // restores a saved session (on load and every 15 minutes)
@@ -2830,7 +2833,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.9';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.10';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
