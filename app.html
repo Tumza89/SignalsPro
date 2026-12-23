@@ -572,6 +572,12 @@ body.ar-open{overflow:hidden}
 </style>
 <style>
 .mc{position:relative;overflow:hidden;border-radius:18px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 100% 0,var(--accent),transparent 60%),radial-gradient(90% 80% at 0 100%,var(--accent2),transparent 65%),#0b0d16;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mc-brand{display:flex;align-items:center;gap:10px;font-size:17px}.mc .l3d{color:#fff;text-shadow:none}
+.mc.adm{border:2px solid #f5c542;box-shadow:0 0 22px rgba(245,197,66,.35)}.mc.adm .mc-plan{color:#ffd966}
+.mc.adm .mc-st.on::before,#admBtn::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ee68a;animation:admdot 1.8s ease-out infinite}
+#admBtn::after{margin-left:7px;vertical-align:middle}
+@keyframes admdot{0%{box-shadow:0 0 0 0 rgba(62,230,138,.8)}100%{box-shadow:0 0 0 9px rgba(62,230,138,0)}}
+@media (prefers-reduced-motion:reduce){.mc.adm .mc-st.on::before,#admBtn::after{animation:none}}
 .mc.out{filter:grayscale(.85)}.mc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
 .mc-st{padding:5px 11px;border-radius:20px;background:rgba(0,0,0,.45);font-size:12px}.mc-st::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#999}.mc-st.on::before{background:#3ee68a;box-shadow:0 0 8px #3ee68a}
 .mc-plan{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:30px 0 16px}.mc-id{display:flex;align-items:center;gap:10px}
@@ -748,7 +754,7 @@ function showLock(m){if(run)setRun(false);cnxT.forEach(clearTimeout);$('welcome'
   const a=document.createElement('a');a.href='tel:+27847913605';a.textContent='+27 84 791 3605';a.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(a);s.append(' · ');
   const w=document.createElement('a');w.href='https://wa.me/27847913605';w.target='_blank';w.rel='noopener';w.textContent='WhatsApp';w.style.cssText='color:var(--accent);font-weight:700;text-decoration:none';s.append(w);e.append(s)}
  e.style.display=m?'block':'none';$('hlp').style.display=m?'none':'block';$('btnU').disabled=false;lStep()}
-let ACC={};
+let ACC={},MCL=null;
 function renderAcct(){
  const a=ACC||{},cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):'—',
   until=a.expires===undefined?'—':a.expires?new Date(a.expires+'T12:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'No expiry date',
@@ -759,12 +765,13 @@ function renderAcct(){
   d=ms>0?Math.floor(ms/864e5):0,h=ms>0?Math.floor(ms/36e5)%24:0,m=ms>0?Math.floor(ms/6e4)%60:0,
   al=window.AndroidBridge?AndroidBridge.hasPermission():!!(window.Notification&&Notification.permission==='granted'),
   box=(n,t)=>`<div><b>${n}</b><small>${t}</small></div>`;
- el.innerHTML=`<div class="mc${out?' out':''}"><div class="mc-top"><span>SignalsPro</span><span class="mc-st${st==='Active'?' on':''}">${esc(st)}</span></div>
+ el.innerHTML=`<div class="mc${out?' out':''}${a.role==='admin'?' adm':''}"><div class="mc-top"><span class="mc-brand"><i class="mc-logo"></i>SignalsPro</span><span class="mc-st${st==='Active'?' on':''}">${esc(st)}</span></div>
  <div class="mc-plan">${esc(rows[1][1])}</div>
  <div class="mc-id"><span class="mc-av" aria-hidden="true">${esc((EM||'?').charAt(0).toUpperCase())}</span><span class="mc-em">${esc(EM||'—')}</span><button type="button" class="mc-copy">Copy</button></div></div>
  ${ms!=null?`<div class="mc-cap">${out?'Access has ended':'Time left on your access'}</div><div class="mc-time">${box(d,'days')}${box(h,'hours')}${box(m,'minutes')}</div>`:''}
  <div class="mc-row"><span>Access until</span><b>${known&&!a.expires?'No expiry date':esc(until)}</b></div>
  <div class="mc-row"><span>Alerts on this device</span><b>${al?'On':'Off'}</b></div>`;
+ try{if(!MCL){const d=document.createElement('div');d.className='l3d';d.style.setProperty('--s','52px');mk3d(d);MCL=d}el.querySelector('.mc-logo').replaceWith(MCL)}catch(e){}
  el.querySelector('.mc-copy').onclick=e=>{const b=e.target;navigator.clipboard&&navigator.clipboard.writeText(EM||'').then(()=>b.textContent='Copied')}}
 setInterval(()=>{if(EM&&!document.hidden)renderAcct()},60000);
 function enterApp(role,info){ACC=Object.assign({role:role||'user'},info&&{status:info.status,expires:info.expires}||{});renderAcct();try{localStorage.setItem('sp_em',EM)}catch(e){}ROLE=role||'user';$('admBtn').style.display=ROLE==='admin'?'':'none';synUI();$('lock').classList.add('hidden');$('who').textContent='Signed in';showWelcome();loadFund();renderCk();window.ariaOutlook&&ariaOutlook()}
@@ -2816,7 +2823,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.4';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.7';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
