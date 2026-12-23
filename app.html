@@ -672,7 +672,7 @@ body.ar-open{overflow:hidden}
 <label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn ghost" id="kzBtn"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button><button class="btn red" id="logout">Log out</button>
+<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="btn ghost" id="kzBtn"></button><button class="btn ghost" id="pzBtn" style="display:none"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button><button class="btn red" id="logout">Log out</button>
 </div></section>
 
 <footer class="copy">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></footer>
@@ -2777,9 +2777,19 @@ function kzWatch(){try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden
  KZD.forEach(def=>{const F=kzFocus(def,now);if(!F||F.hol||sd(F.ms)!==sd(now))return;const dt=F.ms-now;if(dt>33e4||dt<-12e4)return;   // from 5.5 minutes before to 2 minutes after the open
   if(!def.busy&&now-(def.last||0)>30e3){def.busy=1;def.last=now;kzFetch(def,F).then(()=>{def.busy=0;kzAlert(def,F)},()=>{def.busy=0})}else kzAlert(def,F)})}catch(e){}}
 setInterval(kzWatch,20000);
+// iPhone only: a notice when the app is left, so the user knows signal alerts stop until they come back
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function pausedNote(hide){try{
+ const lk=$('lock');if(!IOS||(lk&&!lk.classList.contains('hidden'))||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||!navigator.serviceWorker)return;
+ if(hide){if(S.pz===false||!window.Notification||Notification.permission!=='granted')return;
+  navigator.serviceWorker.ready.then(r=>r.showNotification('SignalsPro paused',{body:'Signal alerts pause while the app is closed. Open SignalsPro to resume.',icon:'icon-192.png',tag:'sp-paused'}))}
+ else navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'sp-paused'}).then(l=>l.forEach(n=>n.close())))}catch(e){}}
+document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pagehide',()=>pausedNote(true));addEventListener('pageshow',()=>pausedNote(false));
+function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.textContent='Tell me when alerts pause: '+(S.pz===false?'OFF':'ON')}
+document.addEventListener('click',e=>{if(e.target.id==='pzBtn'){S.pz=S.pz===false;save();pzBtnUI()}});setTimeout(pzBtnUI,800);
 function kzBtnUI(){const b=$('kzBtn');if(b)b.textContent='London and New York open alerts: '+(S.kzn===false?'OFF':'ON')}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.22.6';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.22.8';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
