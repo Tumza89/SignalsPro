@@ -683,7 +683,7 @@ body.ar-open{overflow:hidden}
 
 <section class="page" id="p-set"><div class="card" id="acct"><div id="acctRows"></div><button class="btn ghost" id="logout">Log out</button></div><div class="card">
 <div id="gBox"><input type="hidden" id="src" value="twelve">
-<label>Your Twelve Data API key (free at twelvedata.com)</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
+<label>Your Twelve Data API key</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
 <button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="swrow" role="switch" id="kzBtn"></button><button class="swrow" role="switch" id="pzBtn" style="display:none"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button></div></section>
@@ -2818,7 +2818,7 @@ function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.te
 document.addEventListener('click',e=>{if(e.target.id==='pzBtn'){S.pz=S.pz===false;save();pzBtnUI()}});setTimeout(pzBtnUI,800);
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.2';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.3';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
