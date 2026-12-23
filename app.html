@@ -686,7 +686,7 @@ body.ar-open{overflow:hidden}
 <label>Your Twelve Data API key</label><input class="inp" id="key" type="password" placeholder="Paste your key"></div>
 <label>Chart time zone</label><select class="inp" id="tz"><option value="Africa/Johannesburg">South Africa time (UTC+2)</option><option value="Etc/GMT-3">UTC+3 (many brokers in summer)</option><option value="UTC">UTC</option></select>
 <label>Refresh</label><select class="inp" id="iv"><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="300">Every 5 min</option></select>
-<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="swrow" role="switch" id="kzBtn"></button><button class="swrow" role="switch" id="pzBtn" style="display:none"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button></div></section>
+<button class="btn" id="save">Save settings</button><button class="btn ghost" id="notif">Enable alerts</button><button class="swrow" role="switch" id="kzBtn"></button><button class="btn ghost" id="ovl" style="display:none"></button><button class="btn ghost" id="keepw" style="display:none"></button></div></section>
 
 <footer class="copy">© 2026 SignalsPro. All rights reserved. <span class="ver"></span></footer>
 <nav id="nav"><i id="navInd"></i>
@@ -2809,16 +2809,14 @@ setInterval(kzWatch,20000);
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function pausedNote(hide){try{
  const lk=$('lock');if(!IOS||(lk&&!lk.classList.contains('hidden'))||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||!navigator.serviceWorker)return;
- if(hide){if(S.pz===false||!window.Notification||Notification.permission!=='granted')return;
-  const day=new Date().toDateString();try{if(localStorage.getItem('sp_pzDay')===day)return;localStorage.setItem('sp_pzDay',day)}catch(e){}
+ if(hide){if(!window.Notification||Notification.permission!=='granted')return;
+  try{const now=Date.now(),sent=JSON.parse(localStorage.getItem('sp_pzT')||'[]').filter(t=>now-t<36e5);if(sent.length>=4)return;sent.push(now);localStorage.setItem('sp_pzT',JSON.stringify(sent))}catch(e){}
   navigator.serviceWorker.ready.then(r=>r.showNotification('⏸️ SignalsPro paused',{body:'Signal alerts pause while the app is closed. Open SignalsPro to resume.',icon:'icon-192.png',tag:'sp-paused'}))}
  else navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'sp-paused'}).then(l=>l.forEach(n=>n.close())))}catch(e){}}
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
-function pzBtnUI(){const b=$('pzBtn');if(!b||!IOS)return;b.style.display='';b.textContent='Daily reminder when alerts pause';b.setAttribute('aria-checked',S.pz!==false)}
-document.addEventListener('click',e=>{if(e.target.id==='pzBtn'){S.pz=S.pz===false;save();pzBtnUI()}});setTimeout(pzBtnUI,800);
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.23.3';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.23.4';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
