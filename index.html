@@ -191,7 +191,7 @@ header.open .menu{animation:nm .7s both}
     </div>
   </div>
   <nav class="menu" id="menu" aria-label="Main navigation"><div class="wrap in">
-    <a class="l" href="#top">Home</a><a class="l" href="#system">The system</a><a class="l" href="#method">How it works</a><a class="l" href="#install">Get the app</a><a class="l" href="#setup">Setup</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a><a class="l" href="./affiliate.html">Affiliates</a>
+    <a class="l" href="#top">Home</a><a class="l" href="#system">The system</a><a class="l" href="#method">How it works</a><a class="l" href="#install">Get the app</a><a class="l" href="#setup">Setup</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a>
     <a class="btn go" href="#pricing">Get SignalsPro</a>
   </div></nav>
 </header>
@@ -254,6 +254,16 @@ header.open .menu{animation:nm .7s both}
   </div>
 </section>
 
+<section class="sec wrap" id="ios">
+  <div class="head"><h2>iPhone: add to Home Screen</h2><p>Use Safari so SignalsPro opens like an app.</p></div>
+  <ol class="st">
+    <li><div><h3>Open in Safari</h3><p>Open the <a href="./app.html">web app</a> in Safari. If you came from WhatsApp or social media, choose “Open in Safari” first.</p></div></li>
+    <li><div><h3>Tap Share</h3><p>Tap the square with the arrow. If you can’t see it, tap ••• first.</p></div></li>
+    <li><div><h3>Add to Home Screen</h3><p>Scroll down the list and tap it. You may need “View More”.</p></div></li>
+    <li><div><h3>Tap Add</h3><p>Keep “Open as Web App” on if you see it, then open SignalsPro from its new icon.</p></div></li>
+  </ol>
+</section>
+
 <section class="sec wrap" id="setup">
   <div class="head"><h2>Connect your data in 2 minutes</h2><p>Signals load using your own Twelve Data API key.</p></div>
   <ol class="st">
@@ -291,7 +301,7 @@ header.open .menu{animation:nm .7s both}
 </main>
 
 <footer><div class="wrap">
-  <span>© <span id="yr">2026</span> SignalsPro. All rights reserved.</span> <a href="./affiliate-terms.html" style="margin-left:12px;text-decoration:underline">Affiliate terms</a>
+  <span>© <span id="yr">2026</span> SignalsPro. All rights reserved.</span>
   <div class="risk"><b>Risk warning:</b> Forex and CFD trading are leveraged products that carry a high risk of loss and may not be suitable for everyone. SignalsPro is an analysis tool, not a broker or financial adviser, and guarantees no results. Chart values on this page are sample data.</div>
 </div></footer>
 
@@ -307,17 +317,8 @@ b.onclick=function(){set(!h.classList.contains("open"))};
 document.querySelectorAll("#menu a").forEach(function(a){a.addEventListener("click",function(){set(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();
 /* checkout */
-/* affiliate referral tracking */
-const AFF="https://script.google.com/macros/s/AKfycbzp2rfrEnBSFbV_XFBm5Q8NHsrvjzpo2P1EwV8c38eq029lIumwv5PKO9J2TAWaA-j8Dg/exec";
-function affDev(){let d=localStorage.getItem("sp_dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem("sp_dev",d)}return d}
-(function(){try{const r=(new URLSearchParams(location.search).get("ref")||"").toUpperCase();
- if(/^[A-Z0-9]{6,10}$/.test(r)){localStorage.setItem("sp_ref",JSON.stringify({c:r,t:Date.now()}));
-  fetch(AFF,{method:"POST",body:JSON.stringify({action:"track_click",code:r,dev:affDev()}),keepalive:true}).catch(function(){})}}catch(e){}})();
-function affCode(){try{const o=JSON.parse(localStorage.getItem("sp_ref")||"null");return o&&Date.now()-o.t<45*864e5?o.c:""}catch(e){return ""}}
-document.getElementById("pf").addEventListener("submit",async function(e){e.preventDefault();
- const code=affCode(),email=document.getElementById("em").value;
- if(code){try{await Promise.race([fetch(AFF,{method:"POST",body:JSON.stringify({action:"track_checkout",code:code,email:email,dev:affDev()}),keepalive:true}),new Promise(function(r){setTimeout(r,2000)})])}catch(x){}}
- window.location.href="https://www.paypal.com/ncp/payment/S4CE8GXNLSQ3C"});
+try{localStorage.removeItem("sp_ref");localStorage.removeItem("sp_dev")}catch(e){}
+document.getElementById("pf").addEventListener("submit",function(e){e.preventDefault();window.location.href="https://www.paypal.com/ncp/payment/S4CE8GXNLSQ3C"});
 /* apk only on Android */
 (function(){var a=/Android/i.test(navigator.userAgent),b=document.getElementById("apkBtn"),n=document.getElementById("apkNote");if(a)n.hidden=true;else b.hidden=true})();
 
