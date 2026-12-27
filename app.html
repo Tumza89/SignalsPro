@@ -601,6 +601,14 @@ box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),inset 0 0 0 5px rgba(0,0,0,.25)
 .swrow::after{content:'';flex:none;width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 10px,transparent 11px) var(--mid)}
 .swrow[aria-checked=true]::after{background:radial-gradient(circle at 32px 14px,#fff 10px,transparent 11px) var(--accent)}
 </style>
+<style>
+#ariaBtn,#aria,#ariaToast,#ariaHi,#olPlay{display:none!important}
+.card,.fcard{border-radius:18px!important;padding:16px!important;border:1px solid rgba(var(--w),.09)!important}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.lv div{padding:10px 4px;border-radius:12px;text-align:center;background:rgba(var(--w),.05);font:700 15px var(--mono);overflow-wrap:anywhere}.lv s{display:block;text-decoration:none;font-size:10px;color:var(--t2);margin-bottom:3px}.lv .sl{color:var(--sell)}.lv .tp{color:var(--buy)}
+.shb{cursor:pointer;background:none;font-family:inherit;color:var(--accent)}
+.pr .sl,.pr .tp{font-size:15px;font-weight:800}
+nav button{min-width:64px;min-height:56px;font-size:11px;font-weight:700}nav button.on{background:var(--glow);border-radius:18px}
+</style>
 </head>
 <body>
 
@@ -2344,17 +2352,23 @@ const srcN={zone:'Zone',scan:'Scanner',news:'News'};let JF='all',jClr=0;
 function saveSigs(){try{localStorage.setItem('sp_sig',JSON.stringify(sigs.slice(0,300)))}catch(e){}}
 function logSig(o){sigs.unshift(Object.assign({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),ts:Date.now(),t:new Date().toLocaleString(),out:''},o));sigs=sigs.slice(0,300);saveSigs();renderJournal()}
 function setOut(id,v){const x=sigs.find(z=>z.id===id);if(!x||x.src==='news')return;x.out=x.out===v?'':v;if(x.auto)x.manual=1;saveSigs();renderJournal()}
+function weekSum(){const L=sigs.filter(x=>x.ts&&Date.now()-new Date(x.ts)<6048e5),w=L.filter(x=>x.out==='win').length,l=L.filter(x=>x.out==='loss').length;return{n:L.length,w,l,open:L.filter(x=>!x.out).length,r:w+l?Math.round(w/(w+l)*100)+'%':'—'}}
+function shareImg(title,lines){const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d');g.fillStyle='#0b0d16';g.fillRect(0,0,1080,1080);g.fillStyle='#f5cd62';g.fillRect(80,190,120,8);g.fillStyle='#fff';g.font='800 44px sans-serif';g.fillText('SIGNALSPRO',80,140);g.font='800 76px sans-serif';g.fillText(title,80,320,920);g.font='600 52px sans-serif';lines.forEach((t,i)=>g.fillText(t,80,450+i*100,920));g.font='30px sans-serif';g.fillStyle='#9aa';g.fillText('Not financial advice. Past results do not guarantee future results.',80,1010,920);
+ c.toBlob(b=>{const f=new File([b],'signalspro.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.share;if(k==null)return;if(k==='week'){const w=weekSum();return shareImg('Last 7 days',['Wins: '+w.w,'Losses: '+w.l,'Win rate: '+w.r,'Not marked yet: '+w.open])}
+ const x=sigs[+k];if(!x)return;const L=x.pl?['Entry: '+x.pl.e,'Stop: '+x.pl.sl,'Target: '+x.pl.t1]:[x.ev||''];if(x.out)L.push('Result: '+x.out.toUpperCase());shareImg(x.type+' '+String(x.sym).replace('/',''),L)});
 function renderJournal(){
  if(!$('jList'))return;
  const W=sigs.filter(x=>x.out==='win').length,Lz=sigs.filter(x=>x.out==='loss').length,K=sigs.filter(x=>x.out==='skip').length,U=sigs.filter(x=>!x.out&&x.src!=='news').length,dn=W+Lz,wr=dn?Math.round(W/dn*100):null;
  $('jStats').innerHTML=`<div class="fcard"><div class="fk">Win rate</div><div style="font-size:34px;font-weight:900;margin-top:4px;color:${wr==null?'var(--t2)':wr>=50?'var(--buy)':'var(--sell)'}">${wr==null?'—':wr+'%'}</div><div class="fgrid"><div><span class="fk">Wins</span><b style="color:var(--buy)">${W}</b></div><div><span class="fk">Losses</span><b style="color:var(--sell)">${Lz}</b></div><div><span class="fk">Skipped</span><b>${K}</b></div></div><div class="note" style="margin:0">${U} not marked yet · ${sigs.length} logged. News signals are graded automatically. The win rate counts Wins and Losses only.</div></div>`;
+ const wk=weekSum();$('jStats').innerHTML+=`<div class="fcard"><div class="hl"><div class="fk">Last 7 days</div><button type="button" class="pillx shb" data-share="week">Share</button></div><div class="lv"><div class="tp"><s>Wins</s>${wk.w}</div><div class="sl"><s>Losses</s>${wk.l}</div><div><s>Win rate</s>${wk.r}</div></div><div class="note">${wk.n} signals, ${wk.open} not marked yet</div></div>`;
  $('jStats').innerHTML+=newsStats();
  $('jFlt').innerHTML=[['all','All'],['zone','Zones'],['scan','Scanner'],['news','News'],['unmarked','Unmarked']].map(([k,t])=>`<button class="${JF===k?'on':''}" onclick="JF='${k}';renderJournal()">${t}</button>`).join('');
  const L=sigs.filter(x=>JF==='all'||(JF==='unmarked'?(!x.out&&x.src!=='news'):x.src===JF));
  $('jList').innerHTML=L.length?L.map(x=>{
   const buy=x.type==='BUY',when=x.ts?new Date(x.ts).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Johannesburg'})+' SAST':x.t,
-   det=x.src==='news'?`<div class="note" style="margin:10px 0 0">${x.ev||'News release'}${x.conv?' · '+x.conv+' confidence'+(x.cf!=null?' '+x.cf+'%':''):''}</div>`+newsLine(x):x.pl?`<div class="note" style="margin:10px 0 0">Entry ${x.pl.e} · SL ${x.pl.sl} · TP1 ${x.pl.t1}${x.strat?' · '+x.strat:''}${x.score!=null?' · Confidence '+x.score+'/100':''}</div>`:x.price?`<div class="note" style="margin:10px 0 0">Price ${x.price}</div>`:'';
-  return `<div class="fcard ${buy?'bull':'bear'}"><div class="hl"><div><div style="font-size:17px;font-weight:800"><span style="color:${buy?'var(--buy)':'var(--sell)'}">${x.type}</span> ${String(x.sym).replace('/','')}${x.tf?' · '+x.tf:''}</div><div class="note" style="margin:3px 0 0">${when}</div></div><span style="display:flex;gap:6px;align-items:flex-start">${x.auto&&!x.manual?'<span class="pillx" style="color:var(--accent)">Auto</span>':''}<span class="pillx">${srcN[x.src]||'Zone'}</span></span></div>${det}${x.src==='news'?newsResult(x):`<div class="seg">${['win','loss','skip'].map(k=>`<button class="${x.out===k?'on '+k:''}" onclick="setOut('${x.id}','${k}')">${k==='win'?'Win':k==='loss'?'Loss':'Skip'}</button>`).join('')}</div>`}</div>`}).join(''):'<div class="empty">Nothing here yet.<br>Signals appear when the app fires an alert.</div>'}
+   det=x.src==='news'?`<div class="note" style="margin:10px 0 0">${x.ev||'News release'}${x.conv?' · '+x.conv+' confidence'+(x.cf!=null?' '+x.cf+'%':''):''}</div>`+newsLine(x):x.pl?`<div class="lv"><div><s>Entry</s>${x.pl.e}</div><div class="sl"><s>Stop</s>${x.pl.sl}</div><div class="tp"><s>Target</s>${x.pl.t1}</div></div>${x.strat||x.score!=null?`<details class="note"><summary>Details</summary>${x.strat||''}${x.score!=null?' · Confidence '+x.score+'/100':''}</details>`:''}`:x.price?`<div class="note" style="margin:10px 0 0">Price ${x.price}</div>`:'';
+  return `<div class="fcard ${buy?'bull':'bear'}"><div class="hl"><div><div style="font-size:17px;font-weight:800"><span style="color:${buy?'var(--buy)':'var(--sell)'}">${x.type}</span> ${String(x.sym).replace('/','')}${x.tf?' · '+x.tf:''}</div><div class="note" style="margin:3px 0 0">${when}</div></div><span style="display:flex;gap:6px;align-items:flex-start">${x.auto&&!x.manual?'<span class="pillx" style="color:var(--accent)">Auto</span>':''}<span class="pillx">${srcN[x.src]||'Zone'}</span><button type="button" class="pillx shb" data-share="${sigs.indexOf(x)}">Share</button></span></div>${det}${x.src==='news'?newsResult(x):`<div class="seg">${['win','loss','skip'].map(k=>`<button class="${x.out===k?'on '+k:''}" onclick="setOut('${x.id}','${k}')">${k==='win'?'Win':k==='loss'?'Loss':'Skip'}</button>`).join('')}</div>`}</div>`}).join(''):'<div class="empty">Nothing here yet.<br>Signals appear when the app fires an alert.</div>'}
 // ---- auto-graded news signals ----
 // The gold signal is saved as it stands before each release. Once the release is 16 minutes old the app
 // pulls 1-minute gold candles and records where gold went after 5 and 15 minutes, then marks Win / Loss / Flat.
@@ -2841,7 +2855,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.24.2';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.27.1';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
@@ -2988,7 +3002,7 @@ function renderCards(L){cardsEl.innerHTML="";(L||[]).forEach(function(c){var d=d
   d.innerHTML='<div class="lb">Strongest</div><div class="cr">'+row(c.top)+'</div><div class="lb" style="margin-top:12px">Weakest</div><div class="cr">'+row(c.bot)+'</div>'}
  cardsEl.appendChild(d)})}
 
-function openAria(auto){load_();var was=panel.classList.contains("on");panel.classList.add("on");document.body.classList.add("ar-open");toast.classList.remove("on");stopWake();vv();sizeC();
+function openAria(auto){return;load_();var was=panel.classList.contains("on");panel.classList.add("on");document.body.classList.add("ar-open");toast.classList.remove("on");stopWake();vv();sizeC();
  if(was)return;you.textContent="";cardsEl.innerHTML="";var p=load_();chips();paint();
  if(!p.name&&!p.asked){p.asked=1;save();pend={k:"name"};var t="Hi, I’m Aria, your personal trading assistant. What should I call you?";show(t);speak(t,1);return}
  show(p.name?"Good "+part()+", "+p.name+". What can I do for you?":"I’m listening.");
@@ -3041,7 +3055,7 @@ function speakable(t){var s=String(t).replace(/[✦•·]/g," ");for(var k in SP
  s=s.replace(/\b(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|XAU)\b/g,function(m){return CURS[m]});return s.replace(/\bSL\b/g,"stop loss").replace(/\s+/g," ").trim()}
 var spN=0,afterCb=null,spokeAt=0;
 /* speaks, then calls cb when finished (or straight away when voice replies are off) */
-function speak(t,force,cb){var p=load_();afterCb=cb||null;
+function speak(t,force,cb){return;var p=load_();afterCb=cb||null;
  if(!SY||(p.mute&&!force)){if(cb)setTimeout(function(){var c=afterCb;afterCb=null;c&&c()},350);return}
  var clean=speakable(t);if(!clean){if(cb)cb();return}
  try{SY.cancel()}catch(e){}spN=0;
@@ -3069,7 +3083,7 @@ function listen(){if(!SRC)return;if(mode.listen)return;stopWake();try{SY&&SY.can
   try{me.start()}catch(e){mode.listen=0;paint()}},170)}
 
 /* ===== “Hey Aria” (experimental): listens quietly while the app is open ===== */
-function startWake(){var p=load_();if(!SRC||!p.wake||wakeRec||panel.classList.contains("on")||document.hidden)return;var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;
+function startWake(){return;var p=load_();if(!SRC||!p.wake||wakeRec||panel.classList.contains("on")||document.hidden)return;var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;
  var r=wakeRec=new SRC();r.lang=lang;r.continuous=true;r.interimResults=false;
  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;var t=e.results[i][0].transcript.toLowerCase(),
    m=t.match(/\b(?:hey|hi|ok|okay|hello)[ ,]+(?:aria|area|arya|ariya|maria|ariah)\b[ ,.]*(.*)$/);
@@ -3244,7 +3258,7 @@ function olText(only){var S0=session(),L=[];
 /* browsers may block sound until the first tap, so retry on that tap */
 function sayOutlook(t){var t0=Date.now();if(load_().mute)return;speak(t);
  setTimeout(function(){if(spokeAt<t0)addEventListener("click",function go(e){removeEventListener("click",go,true);if(!e.target.closest("#olPlay,#ariaBtn,#aria"))speak(t)},true)},1500)}
-function announce(){var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;var k=session();if(k===olSaid||(olSaid&&k==="Between sessions"))return;olSaid=k;
+function announce(){return;var lk=$("lock");if(lk&&!lk.classList.contains("hidden"))return;var k=session();if(k===olSaid||(olSaid&&k==="Between sessions"))return;olSaid=k;
  olLoad(true).then(function(){var n=load_().name;if(panel.classList.contains("on"))return;
   pop("<b>"+esc(k==="Weekend"?"Markets are closed":k==="Between sessions"?"Market outlook":k+" session")+(n?", "+esc(n):"")+".</b> Your outlook is on the home screen.");if(!(window.AndroidBridge||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))sayOutlook(olText())})}
 window.ariaOutlook=olLoad;
@@ -3254,7 +3268,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&olS
 
 /* ===== sign-in hook: learn who is using the app and greet them ===== */
 var _ea=typeof enterApp==="function"?enterApp:null;
-if(_ea)enterApp=function(role,info){var r=_ea.apply(this,arguments);try{welcome(info)}catch(e){}return r};
+if(_ea)enterApp=function(role,info){var r=_ea.apply(this,arguments);return r};
 function welcome(info){var p=load_(),sv=info&&(info.name||info.firstName||info.first_name||info.given_name||info.fullName||info.full_name),rg="";
  try{rg=localStorage.getItem("aria:reg:"+uid())||""}catch(e){}
  var c=cleanName(sv||rg);if(c&&!p.custom)p.name=c;
