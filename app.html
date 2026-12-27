@@ -621,6 +621,9 @@ nav button{min-width:64px;min-height:56px;font-size:11px;font-weight:700}nav but
 @keyframes mcnode{from{opacity:.25}to{opacity:1}}
 @keyframes mcscan{0%{transform:translateY(0);opacity:0}10%,60%{opacity:.8}70%,100%{transform:translateY(210px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mc-net path,.mc-net circle{animation:none}.mc-scan{display:none}}
+.mc-f,.mc-b{transition:visibility 0s .15s}
+.mc.flip .mc-f,.mc:not(.flip) .mc-b{visibility:hidden}
+.mc-f *,.mc-b *{visibility:inherit!important}
 </style>
 </head>
 <body>
@@ -2870,7 +2873,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.27.2';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.27.3';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
