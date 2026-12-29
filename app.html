@@ -634,6 +634,13 @@ nav button{min-width:64px;min-height:56px;font-size:11px;font-weight:700}nav but
 #nmapC{display:none!important}
 #core canvas{display:block;width:100%;height:170px;color:var(--accent)}#coreTx{white-space:pre-line;font:600 13px/1.7 var(--mono);min-height:68px}
 </style>
+<style>
+.aiw{position:relative;width:240px;height:240px;margin:0 auto;display:grid;place-items:center}.aiw>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--accent);stroke-width:.6;opacity:.6;pointer-events:none;animation:aispin 40s linear infinite}
+.aiw circle{fill:var(--accent);stroke:none;animation:ainode 1.8s ease-in-out infinite alternate}.aiw .ring{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:40 25 4 25;animation:aiflow 6s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}@keyframes ainode{from{opacity:.2}}@keyframes aiflow{to{stroke-dashoffset:-188}}
+#homeCore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:14px auto}#homeCore div{padding:10px 4px;border-radius:14px;text-align:center;font-size:11px;color:var(--t2);border:1px solid rgba(var(--w),.1);background:rgba(var(--w),.04)}#homeCore b{display:block;font:700 22px var(--mono);color:var(--accent)}#homeCore .up{color:var(--up)}#homeCore .dn{color:var(--dn)}
+@media(prefers-reduced-motion:reduce){.aiw>svg,.aiw circle{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -669,8 +676,9 @@ nav button{min-width:64px;min-height:56px;font-size:11px;font-weight:700}nav but
 <div id="newsBar" style="display:none"></div>
 
 <section class="page on" id="p-home"><div id="olk"><div class="olh"><span id="olS">Reading the markets…</span><button id="olPlay" type="button">▶ Listen</button></div><div id="olRows"></div></div><div class="hero">
-<div class="l3d big" data-l3d style="--s:150px"></div>
+<div class="aiw"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 6L181 53V147L100 194L19 147V53Z"/><path d="M100 6L181 147H19ZM181 53L100 194L19 53Z"/><circle class="ring" cx="100" cy="100" r="97"/><circle cx="100" cy="6" r="3" style="animation-delay:0.0s"/><circle cx="181" cy="53" r="3" style="animation-delay:0.3s"/><circle cx="181" cy="147" r="3" style="animation-delay:0.6s"/><circle cx="100" cy="194" r="3" style="animation-delay:0.9s"/><circle cx="19" cy="147" r="3" style="animation-delay:1.2s"/><circle cx="19" cy="53" r="3" style="animation-delay:1.5s"/></svg><div class="l3d big" data-l3d style="--s:150px"></div></div>
 <div class="wm">Signals<span>Pro</span></div><div class="sub" id="who">Premium zone indicator</div>
+<div id="homeCore" role="status"></div>
 <div class="chips"><b>Live zones</b><b>Trade plans</b><b>Market scanner</b></div>
 <button class="go" id="go" aria-label="Start or stop" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7.5v15.5"/><path d="M14.6 13.6a15.6 15.6 0 1 0 18.8 0"/></svg></button>
 <div class="hint" id="hint">Tap to start live signals</div></div><div id="ck"></div><div id="news" style="display:none"></div></section>
@@ -2162,7 +2170,8 @@ async function memRefresh(manual,silent){
  for(let i=0;i<keys.length;i++){const [sym,tf]=keys[i].split('|');
   try{const d=await load(sym,tf);if(!isFree(sym))addCred();
    groups[keys[i]].forEach(m=>{const was=m.st;memEval(m,d);
-    if(!silent&&was!==m.st&&m.st!=='wait'){try{const nt=memNote(m,was);notify(nt.b,nt.t)}catch(e){}}})}
+    if(!silent&&was!==m.st&&m.st!=='wait'){try{const nt=memNote(m,was);notify(nt.b,nt.t)}catch(e){}}
+    if(!silent&&(m.st==='open'||m.st==='tp1')){const R=memR(m),k=R>=.5?'np':R<=-.5?'nd':'';if(k&&!m[k]){m[k]=1;try{notify(`Now ${R>0?'+':'−'}${Math.abs(R).toFixed(2)}R. Price ${(+m.px).toFixed(m.dec==null?4:m.dec)}.`,`${k==='np'?'In profit':'In drawdown'}: ${m.side} ${m.sym.replace('/','')}`)}catch(e){}}}})}
   catch(e){}
   memSave();memRender();
   if(i<keys.length-1)await memSleep(S.src==='twelve'&&!isFree(sym)?8000:300)}
@@ -2175,9 +2184,9 @@ function memNote(m,was){const f=v=>Number(v).toFixed(m.dec==null?4:m.dec),nm=m.s
 // text summary for Aria
 function memSummary(){memLoad();return MEM.slice().sort((a,b)=>(memLive(b)-memLive(a))||(b.t0-a.t0)).map(m=>({sym:m.sym,side:m.side,st:m.st,label:memLabel(m).s,head:memLabel(m).h,r:memR(m),e:m.e,px:m.px,dec:m.dec,t0:m.t0}))}
 // open the app: show what was remembered straight away, then bring it up to date
-function memBoot(){MEM=null;memLoad();memRender();setTimeout(()=>memRefresh(false,true),2500)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-memLast>5*6e4)memRefresh(false,true)});
-setInterval(()=>{try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden'))||scanning||!window.AndroidBridge)return;memLoad();if(MEM.some(memLive)&&Date.now()-memLast>4*6e4)memRefresh(false,false)}catch(e){}},6e4);
+function memBoot(){MEM=null;memLoad();memRender();setTimeout(()=>memRefresh(false,false),2500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-memLast>5*6e4)memRefresh(false,false)});
+setInterval(()=>{try{const lk=$('lock');if((lk&&!lk.classList.contains('hidden'))||scanning||(!window.AndroidBridge&&document.hidden))return;memLoad();if(MEM.some(memLive)&&Date.now()-memLast>4*6e4)memRefresh(false,false)}catch(e){}},6e4);
 setInterval(()=>{const pg=document.getElementById('p-scan');if(!document.hidden&&pg&&pg.classList.contains('on')&&Date.now()-memLast>15*6e4)memRefresh(false,false)},6e4);
 
 const _eaMem=enterApp;enterApp=function(){const r=_eaMem.apply(this,arguments);try{memBoot()}catch(e){}return r};
@@ -2929,7 +2938,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.28.4';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.29.1';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
@@ -3358,5 +3367,10 @@ var lo=$("logout");if(lo)lo.addEventListener("click",function(){stopWake();close
 paintHome();paint();
 })();
 })();
+</script>
+<script>
+(function(){function u(){const el=document.getElementById('homeCore');if(!el||!el.offsetParent)return;let L=[];try{memLoad();L=MEM.filter(memLive)}catch(e){}
+const o=L.filter(m=>m.st!=='wait'),p=o.filter(m=>memR(m)>0).length,h='<div><b>'+L.length+'</b>tracking</div><div><b class="up">'+p+'</b>in profit</div><div><b class="dn">'+(o.length-p)+'</b>in drawdown</div>';if(el.innerHTML!==h)el.innerHTML=h}
+setInterval(u,3000);setTimeout(u,800)})();
 </script>
 </body></html>
