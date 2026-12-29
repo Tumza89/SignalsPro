@@ -970,19 +970,24 @@ document.querySelectorAll('.mk button').forEach(b=>{b.onclick=()=>setMkt(b.datas
 const DV_URLS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
 const DVG={M1:60,M5:300,M15:900,M30:1800,H1:3600,H4:14400,D1:86400};
 let dvWs=null,dvOpen=null,dvUrl=0,dvId=0;const dvWait={},DVC={};
-function dvConnect(){if(dvOpen)return dvOpen;
- dvOpen=new Promise((res,rej)=>{let done=false;const ws=new WebSocket(DV_URLS[dvUrl]),t=setTimeout(()=>{if(!done){done=true;try{ws.close()}catch(e){}rej(Error('timeout'))}},8000);
+let dvSock=null;
+function dvDrop(){const w=dvSock;dvSock=null;dvWs=null;dvOpen=null;LIVE.code=null;Object.keys(dvWait).forEach(k=>{const p=dvWait[k];delete dvWait[k];clearTimeout(p.t);p.rej(Error('Connection to the synthetic index data closed. Try again.'))});try{if(w)w.close()}catch(e){}}
+function dvConnect(){
+ if(dvSock&&dvSock.readyState>1)dvDrop();   // a phone can leave a dead connection behind after sleeping
+ if(dvOpen)return dvOpen;
+ dvOpen=new Promise((res,rej)=>{let done=false;const ws=new WebSocket(DV_URLS[dvUrl]);dvSock=ws;
+  const fail=()=>{if(done)return;done=true;clearTimeout(t);if(dvSock===ws)dvDrop();rej(Error('connect'))},t=setTimeout(fail,8000);
   ws.onopen=()=>{if(!done){done=true;clearTimeout(t);dvWs=ws;res(ws)}};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.msg_type==='tick'&&m.tick){try{liveTick(m.tick)}catch(x){}return}const w=dvWait[m.req_id];if(w){delete dvWait[m.req_id];clearTimeout(w.t);m.error?w.rej(Error(m.error.message||'Deriv error')):w.res(m)}};
-  ws.onerror=()=>{if(!done){done=true;clearTimeout(t);rej(Error('connect'))}};
-  ws.onclose=()=>{dvWs=null;dvOpen=null;LIVE.code=null;setTimeout(()=>{try{liveSync()}catch(x){}},3000);Object.keys(dvWait).forEach(k=>{const w=dvWait[k];delete dvWait[k];clearTimeout(w.t);w.rej(Error('Connection to the synthetic index data closed. Try again.'))})}});
- dvOpen.catch(()=>{dvOpen=null});return dvOpen}
+  ws.onerror=fail;
+  ws.onclose=()=>{fail();if(dvSock!==ws)return;dvDrop();setTimeout(()=>{try{liveSync()}catch(x){}},3000)}});
+ return dvOpen}
 async function dvReq(p){
  const once=async()=>{let ws;try{ws=await dvConnect()}catch(e){throw Error('Cannot reach the synthetic index data (Deriv). Check your internet.')}
-  return new Promise((res,rej)=>{const id=++dvId;dvWait[id]={res,rej,t:setTimeout(()=>{delete dvWait[id];rej(Error('The synthetic index data did not answer in time. Try again.'))},12000)};ws.send(JSON.stringify(Object.assign({},p,{req_id:id})))})};
- try{return await once()}catch(e){
-  if(dvUrl<DV_URLS.length-1){dvUrl++;try{if(dvWs)dvWs.close()}catch(x){}dvWs=null;dvOpen=null;return await once()}   // try Deriv's older server once
-  throw e}}
+  return new Promise((res,rej)=>{const id=++dvId;dvWait[id]={res,rej,t:setTimeout(()=>{delete dvWait[id];dvDrop();rej(Error('The synthetic index data did not answer in time. Try again.'))},12000)};ws.send(JSON.stringify(Object.assign({},p,{req_id:id})))})};
+ /* three tries, taking turns between Deriv's two servers, so one bad moment never gets stuck */
+ let err;for(let n=0;n<3;n++){const u=dvUrl;try{return await once()}catch(e){err=e;if(dvUrl===u)dvUrl=(u+1)%DV_URLS.length;dvDrop();await new Promise(r=>setTimeout(r,600*(n+1)))}}
+ throw err}
 async function dvLoad(sym,tf,codeOv){
  const code=codeOv||synKey(sym),g=DVG[tf];if(!g)throw Error('Synthetic indices support M1 to D1. Pick one of those timeframes.');
  const ck=code+'|'+tf,hit=DVC[ck];if(hit&&Date.now()-hit.t<15000)return hit.d;
@@ -2947,7 +2952,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.29.4';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.29.5';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
