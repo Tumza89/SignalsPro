@@ -937,6 +937,12 @@ const SYN_FOR_ALL=true;   // true = every subscriber can use synthetics. Set to 
 const isAdm=()=>{try{return ROLE==='admin'}catch(e){return false}};
 const synAllowed=()=>SYN_FOR_ALL||isAdm();
 const synNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* show the names traders know (V75, Boom 1000) wherever a raw code would appear */
+const SYN_RE=/\b(R_\d+|1HZ\d+V|BOOM\d+N?|CRASH\d+N?|stpRNG|JD\d+)\b/g;
+const synNames=t=>String(t).replace(SYN_RE,c=>{const x=SYN.find(y=>y.c===c)||SYN0.map(synMeta).find(y=>y.c===c);return x?x.s:c});
+function synPaint(n){if(n.nodeType===3){const v=synNames(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|OPTION|DATALIST)$/.test(n.tagName))n.childNodes.forEach(synPaint)}
+new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?synPaint(m.target):m.addedNodes.forEach(synPaint))).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(()=>synPaint(document.body),0);
 function synKey(v){if(!synAllowed())return null;const u=synNorm(v);if(u.length<3)return null;
  for(const x of SYN){if(synNorm(x.c)===u||synNorm(x.n)===u||synNorm(x.s)===u)return x.c}
  const m=u.match(/^(?:V|VOL|VOLATILITY)(\d{2,3})(1S)?$/);if(m){const c=m[2]?'1HZ'+m[1]+'V':'R_'+m[1];if(SYN.some(x=>x.c===c))return c}
@@ -1003,7 +1009,7 @@ async function dvIdxCode(k){
  return dvIdxMap[k]}
 // the list of symbols comes from Deriv itself, so new ones appear without an app update
 async function synRefresh(){try{const m=await dvReq({active_symbols:'brief'});
- const L=(m.active_symbols||[]).filter(x=>x.market==='synthetic_index'||x.submarket==='random_index').map(x=>[x.underlying_symbol||x.symbol,x.underlying_symbol_name||x.display_name]).filter(x=>x[0]&&x[1]);
+ const L=(m.active_symbols||[]).filter(x=>x.market==='synthetic_index'||x.submarket==='random_index').map(x=>[x.underlying_symbol||x.symbol,x.underlying_symbol_name||x.display_name]).filter(x=>x[0]&&/^(Volatility \d|Boom \d|Crash \d|Step|Jump \d)/i.test(x[1]));
  const num=n=>parseInt((String(n).match(/\d+/)||[0])[0],10);L.sort((a,b)=>num(a[1])-num(b[1])||String(a[1]).localeCompare(b[1]));
  if(L.length>5){SYN=L.map(synMeta);synCached=true;try{localStorage.setItem('sp_syn',JSON.stringify({t:Date.now(),l:L}))}catch(e){}synDatalist();if($('scPick')&&$('scPick').style.display!=='none')pickRender()}}catch(e){}}
 let synAsked=false;const synEnsure=()=>{if(synAllowed()&&!synAsked&&!synCached){synAsked=true;synRefresh()}};
@@ -2041,7 +2047,7 @@ function finalize(out){
 function addCred(){const t=new Date().toDateString();let c={};try{c=JSON.parse(localStorage.getItem('sp_cr')||'{}')}catch(e){}if(c.d!==t)c={d:t,n:0};c.n++;try{localStorage.setItem('sp_cr',JSON.stringify(c))}catch(e){}showCred()}
 function showCred(){let c={};try{c=JSON.parse(localStorage.getItem('sp_cr')||'{}')}catch(e){}$('scCr').textContent=`Scanner credits used today: ${c.d===new Date().toDateString()?c.n:0} (the daily limit of 800 is shared with the Indicator page)`}
 const nn=(m,t)=>window.AndroidBridge?beep():notify(m,t);
-function notify(msg,ttl){beep();navigator.vibrate&&navigator.vibrate([200,100,200]);if(window.AndroidBridge){try{AndroidBridge.notify(ttl||'SignalsPro Scanner',msg)}catch(e){}}else if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(ttl||'SignalsPro Scanner',{body:msg,icon:'icon-192.png'})).catch(()=>{})}
+function notify(msg,ttl){msg=synNames(msg);if(ttl)ttl=synNames(ttl);beep();navigator.vibrate&&navigator.vibrate([200,100,200]);if(window.AndroidBridge){try{AndroidBridge.notify(ttl||'SignalsPro Scanner',msg)}catch(e){}}else if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(ttl||'SignalsPro Scanner',{body:msg,icon:'icon-192.png'})).catch(()=>{})}
 async function scan(auto){coreStart();
  if(scanning)return;
  let list=wlList(),wkNote='';
@@ -2442,7 +2448,7 @@ function weekSum(){const L=sigs.filter(x=>x.ts&&Date.now()-new Date(x.ts)<6048e5
 function shareImg(title,lines){const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d');g.fillStyle='#0b0d16';g.fillRect(0,0,1080,1080);g.fillStyle='#f5cd62';g.fillRect(80,190,120,8);g.fillStyle='#fff';g.font='800 44px sans-serif';g.fillText('SIGNALSPRO',80,140);g.font='800 76px sans-serif';g.fillText(title,80,320,920);g.font='600 52px sans-serif';lines.forEach((t,i)=>g.fillText(t,80,450+i*100,920));g.font='30px sans-serif';g.fillStyle='#9aa';g.fillText('Not financial advice. Past results do not guarantee future results.',80,1010,920);
  c.toBlob(b=>{const f=new File([b],'signalspro.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.share;if(k==null)return;if(k==='week'){const w=weekSum();return shareImg('Last 7 days',['Wins: '+w.w,'Losses: '+w.l,'Win rate: '+w.r,'Not marked yet: '+w.open])}
- const x=sigs[+k];if(!x)return;const L=x.pl?['Entry: '+x.pl.e,'Stop: '+x.pl.sl,'Target: '+x.pl.t1]:[x.ev||''];if(x.out)L.push('Result: '+x.out.toUpperCase());shareImg(x.type+' '+String(x.sym).replace('/',''),L)});
+ const x=sigs[+k];if(!x)return;const L=x.pl?['Entry: '+x.pl.e,'Stop: '+x.pl.sl,'Target: '+x.pl.t1]:[x.ev||''];if(x.out)L.push('Result: '+x.out.toUpperCase());shareImg(synNames(x.type+' '+String(x.sym).replace('/','')),L)});
 function renderJournal(){
  if(!$('jList'))return;
  const W=sigs.filter(x=>x.out==='win').length,Lz=sigs.filter(x=>x.out==='loss').length,K=sigs.filter(x=>x.out==='skip').length,U=sigs.filter(x=>!x.out&&x.src!=='news').length,dn=W+Lz,wr=dn?Math.round(W/dn*100):null;
@@ -2941,7 +2947,7 @@ function pausedNote(hide){try{
 document.addEventListener('visibilitychange',()=>pausedNote(document.hidden));addEventListener('pageshow',()=>pausedNote(false));
 function kzBtnUI(){const b=$('kzBtn');if(b){b.textContent='London and New York open alerts';b.setAttribute('aria-checked',S.kzn!==false)}}
 document.addEventListener('click',e=>{if(e.target.id==='kzBtn'){S.kzn=S.kzn===false;save();kzBtnUI()}});setTimeout(kzBtnUI,800);
-const APP_VER='2026.12.29.3';   // keep the same as VERSION in sw.js
+const APP_VER='2026.12.29.4';   // keep the same as VERSION in sw.js
 document.querySelectorAll('.ver').forEach(e=>e.textContent=' · v'+APP_VER);
 if('serviceWorker'in navigator){
  const had=!!navigator.serviceWorker.controller;
