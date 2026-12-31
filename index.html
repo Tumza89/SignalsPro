@@ -148,7 +148,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 120px;color:#85858f;font-
 @keyframes l3out{0%{opacity:1;transform:translate3d(0,0,calc(var(--s,44px)*var(--z,0))) rotate(0deg) scale(1)}100%{opacity:0;transform:translate3d(calc(var(--s,44px)*var(--fx,0)*1.5),calc(var(--s,44px)*var(--fy,0)*1.5 + var(--s,44px)*.4),calc(var(--s,44px)*(var(--z,0) + 2))) rotate(calc(var(--fr,0deg)*1.6)) scale(.35)}}
 </style>
 <style id="festive-css">
-.ny{position:relative;height:min(62vh,520px);min-height:380px;overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;text-align:center}.ny canvas{position:absolute;inset:0;width:100%;height:100%}
+.ny{position:relative;height:min(78vh,660px);min-height:440px;overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;text-align:center}.ny canvas{position:absolute;inset:0;width:100%;height:100%}
 .nyt{position:absolute;left:0;right:0;bottom:44px;margin:0;font-size:clamp(20px,5vw,34px);font-weight:900;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(100deg,#b8862b,#fff3c4 45%,#ffd36b 55%,#b8862b);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nyg 4s linear infinite}@keyframes nyg{to{background-position:-250%}}
 .ny p{position:absolute;left:0;right:0;bottom:8px;margin:0;font-size:12px;color:var(--mut)}.ny+.nh{padding-top:20px}
 .ny.still{height:auto;min-height:0;padding:30px 12px 0}.ny.still canvas,.ny.still p{display:none}.ny.still .nyt{position:static;animation:none}
@@ -187,6 +187,10 @@ header#hd{background:transparent!important;border:0!important;padding-top:10px}h
 .opt,.card,.price,.rows>*,details{background-color:rgba(20,55,135,.35)!important;border-color:var(--line)!important}.rows>*{border-radius:18px;padding-inline:16px}
 .btn:not(.line){background:linear-gradient(180deg,#5cc8ff,#1b74e8)!important;color:#fff!important;border-radius:40px}.btn.line{border-radius:40px}
 </style>
+<style>
+#breath{position:relative;width:fit-content;margin:30px auto;isolation:isolate}#breath::before{content:'';position:absolute;inset:-32%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--red),transparent 68%);animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.15;transform:scale(.85)}50%{opacity:.55;transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#breath::before{animation:none;opacity:.3}}
+</style>
 </head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol></svg>
@@ -211,7 +215,7 @@ header#hd{background:transparent!important;border:0!important;padding-top:10px}h
  <div><h1>Your plan.<br><span>Mapped out.</span></h1>
   <p>Market zones, buy and sell setups and a symbol scanner for forex and CFD traders. You place every trade.</p>
   <div class="nb"><a class="pl go" href="./app.html">Open the app →</a><a class="pl" href="#install">Get it on your phone</a></div></div>
- <div class="orbw"><div class="orb"><div class="l3d big" data-l3d style="--s:170px"></div><b>SIGNALS<i>PRO</i></b><small>SCAN · PLAN · TRADE</small></div><p>Drag the logo to spin</p></div>
+ <div class="orbw"><div id="breath"><div class="l3d big" data-l3d style="--s:210px"></div></div></div>
  <ol class="strip"><li><i>1</i>Market data</li><li><i>2</i>SignalsPro scanner</li><li><i>3</i>You place the trade</li></ol>
 </section>
 
@@ -371,25 +375,30 @@ window.__l3={LG:LG,tick:tick};
  var box=document.createElement("section");box.className="ny";box.innerHTML='<canvas aria-hidden="true"></canvas><h2 class="nyt">Happy New Year '+year+'</h2><p>Tap the sky to launch fireworks</p>';
  hero.parentNode.insertBefore(box,hero);
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){box.classList.add("still");return}
- var c=box.querySelector("canvas"),x=c.getContext("2d"),W,H,T=[],R=[],S=[],px=-999,py=-999,seen=true,t0,last=0,cols=["#ffd36b","#5cc8ff","#ff6f9c","#7dffb8","#c59bff"];
+ var c=box.querySelector("canvas"),x=c.getContext("2d"),W,H,T=[],R=[],S=[],px=-999,py=-999,seen=true,next=0,flash=null,last=0,cols=["#ffd36b","#5cc8ff","#ff6f9c","#7dffb8","#c59bff"];
  function rnd(a,b){return a+Math.random()*(b-a)}
  function build(){var k=Math.min(devicePixelRatio||1,2);W=box.clientWidth;H=box.clientHeight;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);
   var o=document.createElement("canvas");o.width=W;o.height=H;var g=o.getContext("2d"),fs=Math.min(W*.34,190);g.font="900 "+fs+"px Montserrat,system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(year,W/2,H*.46);
   var p=g.getImageData(0,0,W,H).data,step=W<600?4:5;T=[];
-  for(var j=0;j<H;j+=step)for(var i=0;i<W;i+=step)if(p[(j*W+i)*4+3]>128)T.push({tx:i,ty:j,x:W/2,y:H*.46,vx:rnd(-9,9),vy:rnd(-9,9),wait:rnd(700,1700),p:rnd(0,6.3)});
-  t0=performance.now()}
- function launch(tx,ty){R.push({x:tx+rnd(-30,30),y:H,tx:tx,ty:ty,c:cols[Math.random()*cols.length|0]})}
- function boom(r){for(var i=0;i<70;i++){var a=rnd(0,6.283),v=i%2?rnd(3,4):rnd(.5,3);S.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:i%7?r.c:"#fff"})}}
+  for(var j=0;j<H;j+=step)for(var i=0;i<W;i+=step)if(p[(j*W+i)*4+3]>128)T.push({tx:i,ty:j,x:0,y:0,vx:0,vy:0,wait:0,live:false,p:rnd(0,6.3)});
+  next=0}
+ function launch(tx,ty,big){R.push({x:tx+(big?0:rnd(-40,40)),y:H,tx:tx,ty:ty,big:big,c:big?"#ffd36b":cols[Math.random()*cols.length|0]})}
+ function boom(r){var n=r.big?320:150,top=(r.big?13:8)*Math.min(1,W/700+.35),c2=cols[Math.random()*cols.length|0];
+  for(var i=0;i<n;i++){var a=rnd(0,6.283),v=i%3?rnd(top*.75,top):rnd(1,top*.6);S.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:r.big?4:3.2,c:i%9?(i%3?r.c:c2):"#fff"})}
+  flash={x:r.x,y:r.y,a:r.big?.8:.3,c:r.c};
+  if(r.big)T.forEach(function(p){var a=rnd(0,6.283),v=rnd(4,22);p.x=r.x;p.y=r.y;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.wait=performance.now()+rnd(350,900);p.live=true})}
  function spot(e){var b=c.getBoundingClientRect();px=e.clientX-b.left;py=e.clientY-b.top}
- box.addEventListener("pointermove",spot);box.addEventListener("pointerdown",function(e){spot(e);launch(px,py)});
+ box.addEventListener("pointermove",spot);box.addEventListener("pointerdown",function(e){spot(e);launch(px,py,false)});
  ["pointerleave","pointerup","pointercancel"].forEach(function(n){box.addEventListener(n,function(){px=py=-999})});
  function frame(now){requestAnimationFrame(frame);if(!seen||document.hidden)return;
-  x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.28)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
-  if(now-last>900){last=now;launch(rnd(W*.1,W*.9),rnd(H*.12,H*.5))}
-  R=R.filter(function(r){r.x+=(r.tx-r.x)*.07;r.y+=(r.ty-r.y)*.07;x.fillStyle=r.c;x.fillRect(r.x-1.5,r.y,3,9);if(Math.abs(r.y-r.ty)<6){boom(r);return false}return true});
-  S=S.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.04;p.l-=.013;if(p.l<=0)return false;x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,2.4,2.4);return true});
-  x.globalAlpha=1;var age=now-t0;
-  T.forEach(function(p){if(age<p.wait)return;var dx=p.x-px,dy=p.y-py,q=dx*dx+dy*dy;if(q<4900){var f=(4900-q)/4900*3/(Math.sqrt(q)||1);p.vx+=dx*f;p.vy+=dy*f}
+  x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
+  if(now>next){next=now+12000;last=now+600;T.forEach(function(p){p.live=false});launch(W/2,H*.42,true)}
+  else if(now-last>700){last=now;launch(rnd(W*.1,W*.9),rnd(H*.1,H*.55),false)}
+  if(flash){var g=x.createRadialGradient(flash.x,flash.y,0,flash.x,flash.y,Math.max(W,H)*.6);g.addColorStop(0,flash.c);g.addColorStop(1,"transparent");x.globalAlpha=flash.a*.5;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;flash.a*=.86;if(flash.a<.03)flash=null}
+  R=R.filter(function(r){r.x+=(r.tx-r.x)*.08;r.y+=(r.ty-r.y)*.08;x.fillStyle=r.c;x.fillRect(r.x-(r.big?3:2),r.y,r.big?6:4,r.big?20:13);if(Math.abs(r.y-r.ty)<6){boom(r);return false}return true});
+  S=S.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.955;p.vy=p.vy*.955+.05;p.l-=.011;if(p.l<=0)return false;x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s);return true});
+  x.globalAlpha=1;
+  T.forEach(function(p){if(!p.live)return;if(now<p.wait){p.x+=p.vx;p.y+=p.vy;p.vx*=.92;p.vy*=.92;x.fillStyle="#ffe9a8";x.fillRect(p.x,p.y,3,3);return}var dx=p.x-px,dy=p.y-py,q=dx*dx+dy*dy;if(q<4900){var f=(4900-q)/4900*3/(Math.sqrt(q)||1);p.vx+=dx*f;p.vy+=dy*f}
    p.vx=(p.vx+(p.tx-p.x)*.025)*.86;p.vy=(p.vy+(p.ty-p.y)*.025)*.86;p.x+=p.vx;p.y+=p.vy;
    x.fillStyle=Math.sin(now/260+p.p)>.93?"#fff":"hsl("+(38+Math.sin(now/900+p.tx/90)*14)+",100%,"+(58+p.ty/H*14)+"%)";x.fillRect(p.x,p.y,2.6,2.6)})}
  build();var rw=innerWidth;addEventListener("resize",function(){if(innerWidth!==rw){rw=innerWidth;build()}});
